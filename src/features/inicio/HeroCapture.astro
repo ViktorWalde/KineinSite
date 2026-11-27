@@ -1,13 +1,26 @@
 ---
 import { getImage } from "astro:assets";
-import { ideScreens } from "../../data/ide-screens";
-import { publicVersion, formatDate } from "../../site";
+import { developmentScreens } from "../../data/development-screens";
+import { screensFor } from "../../data/ide-screens";
+import { formatDate } from "../../site";
+import type { Locale } from "../../i18n/config";
+import { uiFor } from "../../i18n/ui";
 import ImageViewer from "../imagens/ImageViewer.astro";
 
-if (ideScreens.version !== publicVersion) {
-  throw new Error("A captura do hero precisa corresponder ao beta público.");
+interface Props {
+  locale: Locale;
 }
-const shot = ideScreens.shots[0];
+const { locale } = Astro.props;
+// O hero mostra a interface do protótipo para download (data/prototype.ts),
+// com o rótulo de protótipo: não é o core em C++23, que ainda não tem editor.
+const screens = screensFor(developmentScreens, locale);
+const shot = screens.shots[0];
+if (!shot) throw new Error("Hero: falta a captura do protótipo.");
+const viewer = uiFor(locale).viewer;
+const label =
+  locale === "en-US"
+    ? "Prototype 0.4 · real screenshot"
+    : "Protótipo 0.4 · captura real";
 const image = await getImage({
   src: shot.image,
   format: "webp",
@@ -23,7 +36,7 @@ const image = await getImage({
       class="hero-capture-open"
       href={image.src}
       data-image-open
-      aria-label={`Ampliar captura real do beta ${ideScreens.version}: ${shot.title}`}
+      aria-label={`${viewer.open} — ${label}: ${shot.title}`}
       aria-haspopup="dialog"
     >
       <img
@@ -38,19 +51,19 @@ const image = await getImage({
         decoding="async"
       />
       <span>
-        Ampliar captura <span aria-hidden="true">⤢</span>
+        {viewer.open} <span aria-hidden="true">⤢</span>
       </span>
     </a>
     <figcaption>
-      <strong>Beta {ideScreens.version} · captura real</strong>
+      <strong>{label}</strong>
       <span>{shot.caption}</span>
       <small>
-        {ideScreens.environment} ·{" "}
-        <time datetime={ideScreens.capturedAt}>
-          {formatDate(new Date(`${ideScreens.capturedAt}T00:00:00Z`))}
+        {screens.environment} ·{" "}
+        <time datetime={screens.capturedAt}>
+          {formatDate(new Date(`${screens.capturedAt}T00:00:00Z`), locale)}
         </time>
       </small>
     </figcaption>
   </figure>
-  <ImageViewer id="hero-beta" />
+  <ImageViewer id="hero-prototype" />
 </div>

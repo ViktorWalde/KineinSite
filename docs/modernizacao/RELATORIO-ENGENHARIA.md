@@ -499,3 +499,93 @@ separada deste gate técnico. Fluxo: commit/push de main e publicador existente,
 sem modificar a release ou o repositório da IDE.
 
 Próxima unidade: E — Comunidade e rodapé, mediante continuidade local.
+
+## 24. F — Inglês por padrão e protótipo 0.4 (26 de novembro de 2026)
+
+Pedido explícito do mantenedor, antes de E: site em inglês por padrão, ícone
+para trocar para o português, o `Prototipo0.4.zip` como download claramente
+identificado como protótipo (o core está sendo reescrito em C++23) e o estado
+do projeto conforme o README da IDE. Registro completo em
+[F-INGLES-PROTOTIPO.md](F-INGLES-PROTOTIPO.md).
+
+**Proposta e implementação.** Inglês na raiz e português em `/pt/`, com 23
+redirecionamentos estáticos dos endereços antigos. Home, Install the IDE e a
+página do protótipo existem nos dois idiomas; as demais páginas seguem em
+português, com fallback declarado em links e na HUD. O painel de download
+tem o protótipo como pacote principal, aviso, passos de conferência e o beta
+0.3.5 como alternativa. A home ganhou a seção de estado do projeto com os
+fatos do README. A tradução do guia registra origem e SHA-256, verificados
+no build. A busca mantém um índice por idioma.
+
+**Validação técnica.** Builds de raiz e Pages com todo o gate estático;
+`check:browser` e `check:experience` completos; download, busca e navegação
+também na base `/`. As suítes foram adaptadas às novas rotas, âncoras e
+ordem das abas sem remover verificações. Foram acrescentados os casos de
+redirecionamento, busca em inglês, alternates/seletor e HUD em uma linha.
+Três defeitos achados pelas próprias verificações foram corrigidos: overflow
+da HUD com texto a 200% em 768 px, alvo de 20 px no link da conferência e a
+HUD em duas linhas de 1280 a 1920 px (regressão medida contra `b697736`;
+correção: seletor só com o ícone e CTA curto com nome acessível completo).
+A conferência visual própria das capturas corrigiu ainda o espaço entre texto
+e seta nos links do painel e o fundo de código inline no bloco de comandos.
+Não executados: prova C0 (corpus de 13/11, reproduzível na árvore de C0/D)
+e Firefox (geckodriver ausente). Os oito avisos de arquitetura são os mesmos
+do `HEAD`; `features/inicio` subiu de 1323 para 1571 das 1600 linhas.
+
+**Aprovação visual.** Pendente: home nos dois idiomas, painel de download,
+página do protótipo, HUD compacta e seletor de idioma.
+
+**Publicação.** Não autorizada; nenhum commit, push ou deploy. A pre-release
+`prototype-0.4.1-dev` com o pacote não foi criada porque altera a IDE e
+depende de pedido explícito; até lá o link de download do protótipo leva a
+404 e `check:prototype-release` falha por desenho.
+
+Próxima unidade: avaliação visual de F e decisão sobre a pre-release; depois,
+continuar F1 (demais páginas em inglês, com glossário) ou E, conforme o
+mantenedor.
+
+### F — rodadas 2 e 3 (26/11/2026)
+
+**Implementação.** A pedido do mantenedor, a beta 0.3.5 saiu do site
+(painel, capturas, vídeo, notas 0.2.0/0.3.5 e manual), os guias de
+instalação, tela, primeiros projetos C++/Rust/Python e busca foram
+reproduzidos no protótipo 0.4.1-dev, e a home foi reorganizada com as
+imagens existentes: ver (galeria + vídeo), experimentar (cartão do protótipo
+
+- guias), acompanhar (estado), áreas e um único fechamento. O aviso “(in
+  Portuguese)” ficou mais leve (`.lang-hint`), a Documentação perdeu um cartão
+  duplicado e o painel uma divisória dupla. Detalhes e a tabela antes/depois em
+  [F-INGLES-PROTOTIPO.md](F-INGLES-PROTOTIPO.md).
+
+**Validação técnica.** `build:pages` e `build` completos; as 12 suítes de
+navegador passam na base do Pages e as cadeias `check:browser` e
+`check:experience` na base `/`. As suítes que dependiam da beta, do manual ou
+da ordem antiga foram adaptadas com garantias equivalentes (tabela no
+registro de F). `features/inicio` caiu para 1388 das 1600 linhas.
+
+**Congelado.** Guias Git e “Quando algo dá errado” (ainda 0.3.5, com aviso),
+caixas “Na Vectis 0.3.5” dos estudos e a tradução das demais páginas.
+
+**Aprovação visual e publicação.** Pendentes; nenhum commit, push ou deploy.
+
+### F — rodada 4: Documentação e Comunidade em inglês (26/11/2026)
+
+**Implementação.** Novas rotas inglesas `/docs/`, `/docs/site/`, `/learn/`,
+`/community/` e `/community/rules/`, os 7 capítulos restantes e os 5 estudos
+traduzidos com origem e SHA-256, e a tabela `translatedPages` para seletor,
+alternates e links. Guias e estudos usam um modelo por página para os dois
+idiomas; os textos da comunidade saíram de `features/colabore` para
+`src/i18n/`. Título inglês da home: “Where your next idea takes shape.”
+Detalhes em [F-INGLES-PROTOTIPO.md](F-INGLES-PROTOTIPO.md).
+
+**Validação técnica.** `check`, `build:pages` e `build` aprovados (64 HTMLs;
+índice com 20 páginas inglesas e 22 portuguesas); `check:examples` nas duas
+edições; 12 suítes de navegador nas duas bases, ampliadas para as páginas
+inglesas. Um defeito de espaço no título da home foi achado pelo teste novo
+e corrigido.
+
+**Aprovação e publicação.** Em 27/11/2026 o mantenedor aprovou a versão e
+pediu commit e envio para `main`. A publicação no Pages (`gh-pages`) segue o
+gate do pacote: `check:prototype-release` precisa passar antes.
+
+**Pendente.** Revisão humana do inglês e notas de atualização em inglês.

@@ -1,16 +1,29 @@
 ---
+import { localeFromPath } from "../../i18n/routing";
+import { prototypeDownload as prototype } from "../../data/prototype";
 import "./demonstracao.css";
+
+const english =
+  localeFromPath(Astro.url.pathname, import.meta.env.BASE_URL) === "en-US";
 ---
 
-<aside class="preview-notice" aria-label="Estado da versão 0.4">
+<aside
+  class="preview-notice"
+  aria-label={english ? "Prototype status" : "Estado do protótipo"}
+>
   <span class="preview-version" aria-hidden="true">
     0.4
   </span>
   <div>
-    <strong>Prévia em desenvolvimento</strong>
+    <strong>
+      {english
+        ? `Prototype ${prototype.version} · not the current IDE`
+        : `Protótipo ${prototype.version} · não é a IDE atual`}
+    </strong>
     <p>
-      Você está vendo uma versão em construção. A interface e os recursos ainda
-      podem mudar até o lançamento.
+      {english
+        ? "This build runs the 0.4 interface on the old Rust core, which is being replaced by a new core in C++23. It will not receive fixes, and what you see may change when the interface connects to the new core."
+        : "Este build roda a interface 0.4 sobre o antigo core em Rust, que está sendo substituído por um novo core em C++23. Ele não receberá correções, e o que você vê pode mudar quando a interface se conectar ao novo core."}
     </p>
   </div>
 </aside>

@@ -1,10 +1,14 @@
 ---
 import {
   discordUrl,
-  publicVersion,
+  downloadAnchor,
   repositoryUrl,
   siteRepositoryUrl,
 } from "../site";
+import {
+  prototypeDownload as prototype,
+  prototypeReleaseUrl,
+} from "../data/prototype";
 import { defaultLocale, type Locale } from "../i18n/config";
 import { resolveRoute, type RouteId } from "../i18n/routing";
 import { uiFor } from "../i18n/ui";
@@ -14,39 +18,47 @@ interface Props {
 }
 const { locale = defaultLocale } = Astro.props;
 const messages = uiFor(locale).footer;
-const route = (id: RouteId) =>
-  resolveRoute(id, locale, import.meta.env.BASE_URL).href;
+const fallback = uiFor(locale).hud.fallback;
+// Rotas ainda sem tradução levam ao português, com o aviso no próprio link.
+const route = (id: RouteId) => {
+  const resolved = resolveRoute(id, locale, import.meta.env.BASE_URL);
+  return {
+    href: resolved.href,
+    hreflang: resolved.isFallback ? resolved.locale : undefined,
+    note: resolved.isFallback ? ` (${fallback})` : "",
+  };
+};
+const link = (label: string, id: RouteId, fragment = "") => {
+  const target = route(id);
+  return {
+    label,
+    note: target.note,
+    href: `${target.href}${fragment}`,
+    hreflang: target.hreflang,
+    external: false,
+  };
+};
 
 const groups = [
   {
     title: messages.product,
     links: [
-      { label: messages.updates, href: route("updates") },
-      {
-        label: `${messages.download} ${publicVersion}`,
-        href: `${route("install")}#baixar-beta`,
-      },
+      link(messages.download, "install", `#${downloadAnchor}`),
+      link(messages.updates, "updates"),
       { label: messages.ideCode, href: repositoryUrl, external: true },
     ],
   },
   {
     title: messages.learn,
-    links: [
-      { label: messages.guide, href: route("guide") },
-      { label: messages.docs, href: route("docs") },
-      { label: messages.manual, href: route("manual") },
-    ],
+    links: [link(messages.guide, "guide"), link(messages.docs, "docs")],
   },
   {
     title: messages.community,
     links: [
-      { label: messages.collaborate, href: route("collaborate") },
-      {
-        label: messages.contributors,
-        href: `${route("collaborate")}#colaboradores`,
-      },
+      link(messages.collaborate, "collaborate"),
+      link(messages.contributors, "collaborate", "#colaboradores"),
       { label: "Discord", href: discordUrl, external: true },
-      { label: messages.about, href: route("site") },
+      link(messages.about, "site"),
       { label: messages.siteCode, href: siteRepositoryUrl, external: true },
     ],
   },
@@ -75,8 +87,15 @@ const groups = [
               {link.label} <span aria-hidden="true">↗</span>
             </a>
           ) : (
-            <a class="footer-link" href={link.href}>
+            <a
+              class="footer-link"
+              href={link.href}
+              hreflang={"hreflang" in link ? link.hreflang : undefined}
+            >
               {link.label}
+              {"note" in link && link.note && (
+                <span class="lang-hint">{link.note}</span>
+              )}
             </a>
           ),
         )}
@@ -85,7 +104,11 @@ const groups = [
   </nav>
   <div class="shell footer-bottom">
     <p>
-      {messages.beta} {publicVersion} {messages.platform}
+      {messages.prototype}{" "}
+      <a href={prototypeReleaseUrl} target="_blank" rel="noopener noreferrer">
+        {prototype.version}
+      </a>{" "}
+      {messages.platform}
     </p>
   </div>
 </footer>

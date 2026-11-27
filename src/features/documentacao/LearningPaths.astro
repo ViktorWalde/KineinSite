@@ -1,64 +1,81 @@
 ---
-import { sitePath } from "../../site";
+import { pageHref, routeFor } from "../../site";
+import { localeFromPath } from "../../i18n/routing";
 import ActionLink from "../../components/ActionLink.astro";
 
+const locale = localeFromPath(Astro.url.pathname, import.meta.env.BASE_URL);
+const english = locale === "en-US";
+const status = `${routeFor("home", locale).href}#status`;
 const paths = [
   {
     id: "embarcados",
-    title: "Bare metal e Linux embarcado",
-    status: "Foco da 0.4",
-    description:
-      "Depois de compilar e executar no computador, o próximo desafio é trabalhar com um alvo e suas ferramentas. A 0.4 está sendo preparada para esse uso; dispositivos e integrações serão anunciados após os testes.",
+    title: english
+      ? "Bare metal and embedded Linux"
+      : "Bare metal e Linux embarcado",
+    status: english ? "Project direction" : "Direção do projeto",
+    description: english
+      ? "Once you can build and run on your computer, the next challenge is working with a target and its tools. The C++23 rewrite starts with C and C++; devices and integrations will be announced once they are implemented and tested."
+      : "Depois de compilar e executar no computador, o próximo desafio é trabalhar com um alvo e suas ferramentas. A reescrita em C++23 começa por C e C++; dispositivos e integrações serão anunciados depois de implementados e testados.",
     links: [
       {
-        label: "Acompanhar a 0.4",
-        href: sitePath("/documentacao/previa-0-4/"),
-        external: false,
+        label: english
+          ? "See where the project stands"
+          : "Ver o estado do projeto",
+        href: status,
       },
     ],
   },
   {
     id: "iot",
-    title: "IoT e IIoT",
-    status: "Exercício local disponível",
-    description:
-      "Comece organizando amostras simuladas e calculando a média por sensor. O exercício de C++ prepara essa parte do software antes de acrescentar um dispositivo ou conexão de rede.",
+    title: english ? "IoT and IIoT" : "IoT e IIoT",
+    status: english ? "Local exercise available" : "Exercício local disponível",
+    description: english
+      ? "Start by organizing simulated samples and calculating the average per sensor. The C++ exercise prepares this part of the software before you add a device or a network connection."
+      : "Comece organizando amostras simuladas e calculando a média por sensor. O exercício de C++ prepara essa parte do software antes de acrescentar um dispositivo ou conexão de rede.",
     links: [
       {
-        label: "Explorar as leituras em C++",
-        href: sitePath("/estudos/cpp/telemetria-local/"),
-        external: false,
+        label: english
+          ? "Explore the readings in C++"
+          : "Explorar as leituras em C++",
+        href: pageHref("/pt/estudos/cpp/telemetria-local/", locale),
       },
     ],
   },
   {
     id: "backend",
-    title: "Backend e bancos de dados",
-    status: "Recursos no manual",
-    description:
-      "Já executou um script e seus testes? Consulte os recursos de Python, containers e bancos de dados no manual antes de conectar um serviço ao projeto.",
+    title: english ? "Backend and databases" : "Backend e bancos de dados",
+    status: english ? "Local exercise available" : "Exercício local disponível",
+    description: english
+      ? "Already ran a script and its tests? Keep working on ola-python and organize the calculation before connecting a service. Containers and databases have no material yet at this stage of the project."
+      : "Já executou um script e seus testes? Continue no ola-python e organize o cálculo antes de conectar um serviço. Containers e bancos de dados ainda não têm material nesta fase do projeto.",
     links: [
       {
-        label: "Python no manual",
-        href: sitePath("/manual/#10-python"),
-        external: false,
-      },
-      {
-        label: "Bancos no manual",
-        href: sitePath("/manual/#banco-de-dados"),
-        external: false,
+        label: english ? "Keep going in Python" : "Continuar em Python",
+        href: pageHref("/pt/estudos/python/primeiros-passos/", locale),
       },
     ],
   },
   {
     id: "ros2",
-    title: "ROS 2 e robótica",
-    status: "Direção futura",
-    description:
-      "A integração com ROS 2 está no radar do produto. Ainda não há fluxo ROS 2 na IDE para ensinar.",
+    title: english ? "ROS 2 and robotics" : "ROS 2 e robótica",
+    status: english ? "Future direction" : "Direção futura",
+    description: english
+      ? "ROS 2 integration is on the product's radar. There is no ROS 2 workflow in the IDE to teach yet."
+      : "A integração com ROS 2 está no radar do produto. Ainda não há fluxo ROS 2 na IDE para ensinar.",
     links: [],
   },
-] as const;
+];
+const t = english
+  ? {
+      label: "05 / AFTER THE BASICS",
+      title: "From a small program to other projects.",
+      lead: "Once the edit, run and check cycle feels familiar, explore a bigger task. See what already has material to read and what is still being prepared.",
+    }
+  : {
+      label: "05 / DEPOIS DO BÁSICO",
+      title: "Do programa pequeno a outros projetos.",
+      lead: "Quando o ciclo de editar, executar e conferir estiver familiar, explore uma tarefa maior. Veja o que já tem material para leitura e o que ainda está sendo preparado.",
+    };
 ---
 
 <section
@@ -67,14 +84,10 @@ const paths = [
   aria-labelledby="trilhas-title"
 >
   <div class="docs-heading">
-    <span class="label">05 / DEPOIS DO BÁSICO</span>
-    <h2 id="trilhas-title">Do programa pequeno a outros projetos.</h2>
+    <span class="label">{t.label}</span>
+    <h2 id="trilhas-title">{t.title}</h2>
   </div>
-  <p>
-    Quando o ciclo de editar, executar e conferir estiver familiar, explore uma
-    tarefa maior. Veja o que já tem material para leitura e o que ainda está
-    sendo preparado.
-  </p>
+  <p>{t.lead}</p>
   <div class="path-grid auto-grid reveal-children">
     {paths.map((path) => (
       <article class="path-card card" id={path.id}>
@@ -84,9 +97,7 @@ const paths = [
         {path.links.length > 0 && (
           <div class="path-card-links">
             {path.links.map((link) => (
-              <ActionLink href={link.href} external={link.external}>
-                {link.label}
-              </ActionLink>
+              <ActionLink href={link.href}>{link.label}</ActionLink>
             ))}
           </div>
         )}

@@ -1,0 +1,185 @@
+---
+import { routeFor } from "../../../site";
+import CopyButton from "../../../components/CopyButton.astro";
+---
+
+<section
+  id="envio"
+  class="contribution-section"
+  aria-labelledby="submission-title"
+>
+  <p class="kicker">08 / HOW TO SEND IT TO THE MAINTAINER</p>
+  <h2 id="submission-title">Open a pull request in the matching project.</h2>
+  <ol>
+    <li>
+      Review <code>git diff</code> and <code>git status</code>. Remove files
+      unrelated to the task and check that the branch contains only your
+      contribution.
+    </li>
+    <li>
+      Organize commits by verifiable change, with a message that explains the
+      result. In the IDE, follow the official type and area convention; don't
+      send unfinished commits as if they were ready.
+    </li>
+    <li>
+      Push the branch to your fork and open a PR against <code>main</code> of
+      the right repository. Use a concrete title, for example: “docs: fix the
+      reproduction of the first Python project”.
+    </li>
+    <li>
+      Link the issue in the description. Use <code>Closes #number</code> only
+      when the delivery fully resolves the issue in the same repository; for
+      partial progress, use <code>Refs #number</code> and explain what is left.
+    </li>
+    <li>
+      Fill in the template below and also keep the fields of the repository's
+      template. Include evidence, main files, limitations and review
+      instructions.
+    </li>
+    <li>
+      If the agreed scope, validation or documentation is missing, open it as a{" "}
+      <strong>Draft</strong>. When it is complete, mark it ready for review and
+      wait for the maintainer.
+    </li>
+    <li>
+      Publishing and merging into the official project stay with the maintainer.
+      Don't publish a release, tag, AppImage or site update on the project's
+      behalf.
+    </li>
+  </ol>
+</section>
+
+<section
+  id="modelo"
+  class="contribution-section"
+  aria-labelledby="template-title"
+>
+  <p class="kicker">09 / COPY INTO THE PR DESCRIPTION</p>
+  <h2 id="template-title">Delivery template.</h2>
+  <p>
+    Replace each field with what actually happened. When something doesn't
+    apply, explain briefly; don't check off evidence you didn't produce.
+  </p>
+  <CopyButton target="modelo-entrega" />
+  <pre
+    class="contribution-template"
+    id="modelo-entrega"
+  ><code>{`## Task and agreement
+Issue: #...
+Agreed scope: ...
+Repository / base version or commit: ...
+
+## Problem and result
+Before: ...
+After: ...
+Acceptance criteria met: ...
+
+## Independence from the main track
+Why this delivery can be reviewed and merged separately: ...
+Dependencies, pending decisions and out-of-scope changes: ...
+
+## What changed
+Main files / modules and why: ...
+Documentation updated: ...
+
+## How to reproduce
+System / architecture / tools / versions: ...
+Prerequisites: ...
+Steps and expected result: ...
+
+## Validation performed
+- Command or test: ...
+  Result / date: ...
+- Before/after evidence: ...
+- CI for the commit sent, if it ran: ...
+
+## Not proven and limitations
+Tests not run and why: ...
+Failures that existed before the change, if any: ...
+Risks or remaining work: ...
+
+## Review and authorship
+Where the maintainer should start the review: ...
+Participants / co-authors and what each contributed: ...
+AI tools used, if any, and what was reviewed and tested: ...
+`}</code></pre>
+</section>
+
+<section
+  id="revisao"
+  class="contribution-section"
+  aria-labelledby="review-title"
+>
+  <p class="kicker">10 / AFTER YOU SEND IT</p>
+  <h2 id="review-title">Review, merging and credit.</h2>
+  <ul>
+    <li>
+      Reply to comments in the PR itself. Explain decisions and update the
+      evidence if a fix changes the result. A change request doesn't authorize
+      widening the scope.
+    </li>
+    <li>
+      If the base moves ahead or there is a conflict, agree on the update and
+      preserve other people's work. Don't rewrite other people's history or use
+      the conflict as a chance to refactor another area.
+    </li>
+    <li>
+      The maintainer may ask for changes, postpone or decline the merge because
+      of scope, quality, compatibility or priority. There is no guaranteed
+      review time and no promise of a merge.
+    </li>
+    <li>
+      A task only counts as done when it is accepted and closed as completed. If
+      the delivery requires a PR, the maintainer confirms the merge before
+      closing it. Cancellations and duplicates don't count as delivery credits.
+    </li>
+    <li>
+      Keep authorship correct in the commits and credit co-authors and
+      participants in the PR. Don't take credit for someone else's work or
+      include a third party's name or private contact without consent.
+    </li>
+    <li>
+      The site's acknowledgements section uses the public GitHub profile of
+      people with commits on the main branch. Updates may take a while and
+      depend on GitHub associating the authorship. Reports, reviews and tests
+      without a commit may receive an acknowledgement reviewed by the
+      maintainer, with a public reference to the help given.
+    </li>
+    <li>
+      Contributions to the IDE follow the AGPL-3.0-only license and the
+      contribution rules (DCO) stated in the repository; the IDE's own
+      documentation uses CC BY-SA 4.0. For the site and its visual assets, check
+      their own terms; publishing an image on GitHub doesn't grant permission to
+      reuse third-party material.
+    </li>
+  </ul>
+</section>
+
+<section
+  id="checklist"
+  class="contribution-section"
+  aria-labelledby="checklist-title"
+>
+  <p class="kicker">11 / FINAL CHECK BEFORE ASKING FOR REVIEW</p>
+  <h2 id="checklist-title">Is your delivery ready to be reviewed?</h2>
+  <ul class="contribution-checklist">
+    <li>The issue and the scope were agreed with the maintainer.</li>
+    <li>The contribution is independent and doesn't block the main track.</li>
+    <li>The PR targets the right repository and branch.</li>
+    <li>The diff contains only the changes the task needs.</li>
+    <li>Problem, result and acceptance criteria are described.</li>
+    <li>Environment, commands, results and evidence allow reproduction.</li>
+    <li>Tests not run, failures and limitations are stated.</li>
+    <li>The matching documentation and the authorship are correct.</li>
+    <li>There are no secrets, private data or material without permission.</li>
+    <li>
+      No gate was bypassed and nothing was published on the project's behalf.
+    </li>
+  </ul>
+  <a
+    class="button button-primary"
+    href={`${routeFor("collaborate", "en-US").href}#tarefas`}
+  >
+    Choose a task <span aria-hidden="true">→</span>
+  </a>
+</section>

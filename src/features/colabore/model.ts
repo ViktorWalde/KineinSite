@@ -20,29 +20,12 @@ export interface Contributor {
   commits: number;
   projects: string[];
 }
+// Os títulos e textos de cada coluna estão em i18n/collaborate.ts.
 export const columns = [
-  {
-    id: "open",
-    title: "Abertas",
-    symbol: "○",
-    description: "Prontas para receber ajuda.",
-    empty: "As próximas oportunidades para ajudar vão aparecer aqui.",
-  },
-  {
-    id: "progress",
-    title: "Em andamento",
-    symbol: "◐",
-    description: "Alguém já está cuidando disso.",
-    empty: "Quando uma tarefa for assumida, você acompanha o andamento aqui.",
-  },
-  {
-    id: "done",
-    title: "Realizadas",
-    symbol: "✓",
-    description: "Concluídas e aceitas no GitHub.",
-    empty: "Cada contribuição aceita passa a fazer parte desta história.",
-  },
-] as const;
+  { id: "open", symbol: "○" },
+  { id: "progress", symbol: "◐" },
+  { id: "done", symbol: "✓" },
+] as const satisfies readonly { id: TaskStatus; symbol: string }[];
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);

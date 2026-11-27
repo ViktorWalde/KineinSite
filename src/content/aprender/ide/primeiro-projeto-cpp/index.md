@@ -1,29 +1,35 @@
 ---
 title: "Primeiro projeto em C++"
-summary: "Crie um projeto C++ com CMake pela tela inicial, compile, execute e veja a sua mudança no código chegar ao programa."
+summary: "Crie um projeto C++ com CMake pela tela inicial do protótipo, compile, execute e veja a sua mudança no código chegar ao programa."
 order: 2
 minutes: 15
-ideVersion: "0.3.5"
-platform: "Ubuntu 24.04 x86_64, X11 (Xvfb)"
-lastTested: 2026-10-02
+ideVersion: "0.4.1-dev"
+platform: "Fedora Linux 45 x86_64, X11 (Xvfb)"
+lastTested: 2026-11-26
 status: verified
 prerequisites:
-  - "A IDE instalada pelo guia Instalar e abrir."
+  - "O protótipo instalado pelo guia Instalar e abrir."
   - "Permissão de administrador (sudo) para instalar o compilador."
 references:
-  - "https://github.com/ViktorWalde/KineinVectis/blob/v0.3.5/DocsPublic/manual.md"
   - "https://cmake.org/cmake/help/latest/manual/cmake-presets.7.html"
+  - "https://clangd.llvm.org/installation"
 ---
 
 > **Seu objetivo:** criar, compilar e executar um programa, depois conferir uma mudança na saída.
 >
-> **Pense antes de seguir:** Se mudar o texto e apertar ▶ sem recompilar, qual saída espera ver na 0.3.5?
+> **Pense antes de seguir:** Se mudar o texto e apertar ▶ sem recompilar, qual saída espera ver?
 
-A Kinein Vectis não traz compilador: ela usa o que está instalado no sistema. Neste capítulo você instala as ferramentas de C++, cria um projeto pela IDE, compila, executa e faz a primeira mudança.
+A Kinein Vectis não traz compilador: ela usa o que está instalado no sistema. Neste capítulo você instala as ferramentas de C++, cria um projeto pelo protótipo, compila, executa e faz a primeira mudança.
 
 ## Instale o compilador e o CMake
 
-No Ubuntu, um comando instala o compilador (GCC), o CMake, o Ninja, que é quem executa o build, e o clangd, que dá à IDE o autocompletar e os avisos enquanto você digita:
+Um comando instala o compilador (GCC), o CMake, o Ninja, que é quem executa o build, e o clangd, que dá à IDE o autocompletar e os avisos enquanto você digita. No Fedora:
+
+```bash
+sudo dnf install gcc-c++ cmake ninja-build clang-tools-extra
+```
+
+No Ubuntu e no Debian, os pacotes têm outros nomes:
 
 ```bash
 sudo apt install build-essential cmake ninja-build clangd
@@ -37,63 +43,68 @@ cmake --version | head -n 1
 ninja --version
 ```
 
-As três linhas mostram versões, como `cmake version 3.28.3`. Os presets incluídos no projeto usam um formato que pede CMake 3.25 ou mais novo; o do Ubuntu 24.04 serve.
+As três linhas mostram versões. No Fedora Linux 45, por exemplo, aparecem `g++ (GCC) 16.2.1`, `cmake version 4.3.0` e `1.13.2`. O projeto que a IDE cria pede CMake 3.24 ou mais novo.
 
 Se a IDE já estava aberta, feche e abra de novo para ela encontrar as ferramentas novas.
 
 ## Crie o projeto
 
-Na tela inicial, clique em **Novo C++ / CMake**. Abre a caixa **Abrir ou criar projeto**, já na sua pasta pessoal.
+Na tela inicial, clique em **Criar projeto** e escolha **C++ (CMake)**. A caixa mostra o ambiente detectado e, embaixo, os arquivos que vão ser criados, antes de criar qualquer coisa.
 
-Guarde os projetos numa pasta só para eles:
+1. Em **Nome do projeto**, digite `ola-kinein`.
+2. Guarde os projetos numa pasta só para eles: clique em **Alterar local…**, depois no **+** do alto, digite `projetos` e aperte <kbd>Enter</kbd>. A pasta nova fica selecionada; clique em **Usar esta pasta**.
 
-1. Se a pasta `projetos` ainda não existir, clique em **+ pasta**, digite `projetos` e clique em **Criar**.
-2. Dê dois cliques em **projetos** para entrar nela.
-3. Clique em **+ projeto** e digite o nome: `ola-kinein`.
+A linha **Será criado em** passa a terminar em `projetos/ola-kinein`:
 
-O tipo **C++ CMake** já vem marcado, e a caixa mostra os arquivos que vão ser criados antes de criar qualquer coisa:
-
-![A caixa Abrir ou criar projeto dentro de /home/voce/projetos, com o nome ola-kinein, o tipo C++ CMake marcado e a prévia: CMakeLists.txt, CMakePresets.json com Debug e Release, src/main.cpp, include, tests, .gitignore e README.md](./capturas/novo-projeto.png)
+![A caixa Criar projeto com C++ (CMake) marcado, o ambiente automático, o nome ola-kinein, o local terminando em projetos/ola-kinein e a prévia: CMakeLists.txt, CMakePresets.json com Debug e Release, src/main.cpp, include, tests, .gitignore e README.md](./capturas/novo-projeto.png)
 
 _A prévia lista os arquivos; a criação é feita pela própria IDE, sem rodar comando externo._
 
-Clique em **Criar**. A IDE cria a pasta, abre o projeto e, sozinha, roda o **configure** do CMake: o passo que prepara o build. O andamento aparece na aba **Jobs** do painel de baixo.
+Clique em **Criar projeto**. O protótipo cria a pasta e abre o projeto.
+
+## Escolha a configuração do build
+
+No alto do editor, a faixa **Project Health** avisa que o projeto tem dois presets de configuração. Clique em **Escolher preset…** e depois em **debug**:
+
+![A faixa Project Health avisando que o projeto tem 2 presets de configure, o botão Escolher preset… e a lista aberta com debug e release](./capturas/preset.png)
+
+_Debug é a configuração para desenvolver; Release é a otimizada._
+
+A IDE roda o **configure** do CMake, o passo que prepara o build, e o resultado aparece na aba **Jobs** do painel de baixo. No alto, o seletor passa a mostrar **Debug**.
 
 ## Conheça o que foi criado
 
 Na árvore à esquerda, abra `src` e clique em `main.cpp`:
 
-![A IDE com o projeto ola-kinein aberto: o nome do projeto e o tipo CMake no alto, a árvore com include, src, tests, .kinein e os arquivos do projeto, e o main.cpp no editor](./capturas/projeto-criado.png)
+![O protótipo com o projeto ola-kinein aberto: o nome do projeto com o tipo CMake, a configuração Debug e a ferramenta Automática no alto; a árvore com include, src, main.cpp, tests, .kinein e os arquivos do projeto; e o main.cpp no editor](./capturas/projeto-criado.png)
 
 _O projeto recém-criado, com o main.cpp aberto._
 
 O que cada item é:
 
 - `src/main.cpp`: o programa. Ele imprime `Kinein Vectis`.
-- `CMakeLists.txt`: a receita da compilação. Pede C++23, ativa avisos rigorosos e trata avisos como erros (`-Werror`): um aviso impede a compilação até ser corrigido.
-- `CMakePresets.json`: as configurações **Debug**, para desenvolver, e **Release**, otimizada.
+- `CMakeLists.txt`: a receita da compilação. Ativa avisos rigorosos e trata avisos como erros (`-Werror`): um aviso impede a compilação até ser corrigido.
+- `CMakePresets.json`: as configurações **debug** e **release**, as duas com Ninja.
 - `include/` e `tests/`: vazias, para os seus cabeçalhos e testes.
-- `.kinein/`: a pasta da IDE nesse projeto. O build sai em `.kinein/build`.
+- `.kinein/`: a pasta da IDE nesse projeto. O build sai em `build/debug`.
 
 ## Compile
 
-Aperte <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>B</kbd>, ou use o menu **Build → Compilar**. A aba **Build** mostra o comando e o resultado:
+Aperte <kbd>Ctrl</kbd>+<kbd>F9</kbd>, ou clique no martelo, no alto à direita, e escolha **Compilar**. A aba **Build** mostra o comando e o resultado:
 
-![A aba Build com cmake --build, as duas etapas do Ninja, compilar main.cpp e ligar o executável ola-kinein, e a linha build concluido com sucesso](./capturas/compilado.png)
+![A aba Build com cmake --build, as duas etapas do Ninja, compilar main.cpp e ligar o executável ola-kinein, e a linha build concluído com sucesso](./capturas/compilado.png)
 
 _Duas etapas: compilar o main.cpp e gerar o executável._
 
 ## Execute
 
-Primeiro abra o terminal integrado com <kbd>Alt</kbd>+<kbd>F12</kbd>. Depois clique no botão **▶** laranja, no alto à direita, ou use **Executar → Executar**.
+Clique no botão **▶** laranja, no alto à direita.
 
 O programa roda numa aba própria do Terminal, com o nome dele. Quando termina, a aba fica com **✓** no nome e a saída continua lá para você ler:
 
-![O painel de baixo na aba Terminal: o shell terminal e a aba da execução, ola-kinein com ✓, mostrando Kinein Vectis](./capturas/primeira-execucao.png)
+![O painel de baixo na aba Terminal, com a aba da execução ola-kinein marcada com ✓ e a saída Kinein Vectis](./capturas/primeira-execucao.png)
 
-_Ao lado do shell, a aba da execução; o ✓ diz que o programa terminou sem erro._
-
-> **Por que abrir o terminal antes.** Na 0.3.5, se nenhum terminal estiver aberto, a aba da execução fecha assim que o programa termina, e um programa rápido como este parece não ter rodado. Com um terminal aberto, a aba fica.
+_A aba da execução; o ✓ diz que o programa terminou sem erro._
 
 ## Mude o código e rode de novo
 
@@ -103,21 +114,19 @@ No `main.cpp`, troque o texto entre aspas por `Olá, Kinein!`:
     std::cout << "Olá, Kinein!" << '\n';
 ```
 
-Salve com <kbd>Ctrl</kbd>+<kbd>S</kbd>. A IDE também salva sozinha dois segundos depois que você para de digitar.
+Salve com <kbd>Ctrl</kbd>+<kbd>S</kbd>. Agora compile de novo (<kbd>Ctrl</kbd>+<kbd>F9</kbd>) e execute (**▶**). A aba da execução mostra o texto novo:
 
-Agora compile de novo (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>B</kbd>) e execute (**▶**). A aba nova mostra o texto novo:
-
-![O Terminal com a aba da segunda execução, ola-kinein com ✓, mostrando Olá, Kinein!](./capturas/executado.png)
+![O Terminal com a aba da execução ola-kinein marcada com ✓, mostrando Olá, Kinein!](./capturas/executado.png)
 
 _A segunda execução, depois de compilar a mudança._
 
-> **Compile antes de executar.** Na 0.3.5, o **▶** roda o executável que já existe; ele não compila antes. Se você mudar o código e executar sem compilar, vai ver a saída antiga.
+> **Compile antes de executar.** No protótipo, o **▶** roda o executável que já existe; ele não compila antes. Se você mudar o código e executar sem compilar, vai ver a saída antiga.
 
 O executável é um arquivo comum. Pelo terminal, ele roda do mesmo jeito:
 
 ```bash
 cd ~/projetos/ola-kinein
-./.kinein/build/ola-kinein
+./build/debug/ola-kinein
 ```
 
 A resposta é `Olá, Kinein!`.
@@ -126,14 +135,14 @@ A resposta é `Olá, Kinein!`.
 
 Sem reler as etapas, responda:
 
-1. Se mudar o texto e apertar ▶ sem recompilar, qual saída espera ver na 0.3.5?
+1. Se mudar o texto e apertar ▶ sem recompilar, qual saída espera ver?
 2. Qual painel confirma que a compilação terminou?
-3. Por que a aba da execução precisa continuar aberta?
+3. Para que serve escolher o preset debug?
 
 <details>
 <summary>Conferir seu raciocínio</summary>
 
-Na 0.3.5, o ▶ pode executar o binário anterior: salve e compile antes de rodar. O painel Build informa o resultado da compilação. Abrir antes um terminal mantém a saída de um programa rápido disponível para leitura.
+O ▶ executa o binário anterior: salve e compile antes de rodar. O painel Build informa o resultado da compilação. O preset diz ao CMake como configurar o build; o debug gera um executável próprio para desenvolver, em `build/debug`.
 
 </details>
 

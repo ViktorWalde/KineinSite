@@ -1,0 +1,145 @@
+---
+import { projectStatus } from "../../../data/project-status";
+---
+
+<section
+  id="validacao"
+  class="contribution-section"
+  aria-labelledby="validation-title"
+>
+  <p class="kicker">05 / WHAT NEEDS TO BE PROVEN</p>
+  <h2 id="validation-title">
+    Explain how to verify it, including what didn't work.
+  </h2>
+  <ul>
+    <li>
+      <strong>Bug fix:</strong> record a reproduction from before, the expected
+      result and the result after the change. When there is code, include the
+      regression test that fits the behavior.
+    </li>
+    <li>
+      <strong>IDE:</strong> follow the current gates of the repository and the
+      issue. The quick flow is <code>bash scripts/verificar.sh --rapido</code>;
+      the quick CI layer, when requested, uses{" "}
+      <code>bash scripts/verificar.sh --ci-rapida --estrito</code>. UI, C++,
+      protocol or hardware changes may require other layers; the quick flow
+      alone doesn't prove everything.
+    </li>
+    <li>
+      <strong>Site:</strong> run <code>npm run build:pages</code>. For visual or
+      interaction changes, also run <code>npm run check:browser</code> with
+      Chrome/Chromium available and check narrow, medium and wide widths, the
+      keyboard, themes and reduced motion.
+    </li>
+    <li>
+      <strong>Runnable content:</strong> run every command and example in the
+      stated environment, check outputs and exercises and report the versions.
+      On the site, changes to studies require{" "}
+      <code>npm run check:examples</code>; IDE guides follow the repository's
+      capture script and curation.
+    </li>
+    <li>
+      <strong>Environment limits:</strong> a missing tool, a test that didn't
+      run and unavailable hardware must appear as <strong>not proven</strong>,
+      with the reason. Don't present an omission, a simulation or a failure as a
+      pass.
+    </li>
+    <li>
+      <strong>If there was an earlier failure:</strong> reproduce it on the
+      base, identify the command and tell it apart from a regression caused by
+      your change. Don't fix another area or change the baseline just to clean
+      up the report.
+    </li>
+    <li>
+      <strong>CI:</strong> give the link and the run that match the commit you
+      sent. A workflow that didn't start or was blocked is not proof of a
+      passing test. The review decision stays with the maintainer.
+    </li>
+  </ul>
+  <p>
+    Check the{" "}
+    <a
+      class="inline-link"
+      href={projectStatus.gatesUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      gates and their requirements ↗
+    </a>{" "}
+    before choosing the checks. The environment and the commands may change in
+    the repository.
+  </p>
+</section>
+
+<section
+  id="evidencias"
+  class="contribution-section"
+  aria-labelledby="evidence-title"
+>
+  <p class="kicker">06 / EVIDENCE FOR THE REVIEW</p>
+  <h2 id="evidence-title">The maintainer needs to be able to reproduce it.</h2>
+  <ul>
+    <li>
+      State the date, system, architecture, version or commit, tools and
+      prerequisites. Describe the steps in the order you ran them.
+    </li>
+    <li>
+      List each relevant command with its result and limitations. For failures,
+      include the message needed for the diagnosis; for performance, the
+      measurement method and comparable before/after numbers.
+    </li>
+    <li>
+      For the interface, attach before/after screenshots with the same framing
+      and state the width, theme and gesture tested. A short video helps when
+      the problem depends on a sequence of actions.
+    </li>
+    <li>
+      For hardware, record the board, SDK, connection, procedure and result.
+      Clearly separate what was observed on hardware from what was only
+      simulated.
+    </li>
+    <li>
+      Attach evidence to the issue or the PR, or use accessible public links. A
+      path on your computer or the words “tested here” don't make a review
+      possible.
+    </li>
+    <li>
+      Before attaching logs or screenshots, remove tokens, passwords, private
+      addresses and personal information. Keep the technical data needed to
+      reproduce the problem.
+    </li>
+  </ul>
+</section>
+
+<section
+  id="documentacao"
+  class="contribution-section"
+  aria-labelledby="documentation-title"
+>
+  <p class="kicker">07 / CONTENT AND RECORDS</p>
+  <h2 id="documentation-title">
+    Document it in the right place, without creating another source of truth.
+  </h2>
+  <ul>
+    <li>
+      Explain what changed and why. If users see different behavior, update the
+      documentation that matches the version and the approved scope.
+    </li>
+    <li>
+      Use primary sources, original text and verifiable links. Cite the tool,
+      platform, language standard and test date when relevant. Don't present
+      future features as if they were already available.
+    </li>
+    <li>
+      When the IDE's rules require a delivery record, roadmap or contract entry,
+      agree on the shared parts with the maintainer. Include the update or
+      proposal in the PR; don't reorganize the main queue or assign numbers to
+      competing deliveries on your own.
+    </li>
+    <li>
+      List pending work and decisions that are needed. A partial contribution
+      must say exactly what is missing, without turning it into an obligation
+      for the IDE's next step.
+    </li>
+  </ul>
+</section>

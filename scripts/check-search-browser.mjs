@@ -109,7 +109,7 @@ try {
     features: [{ name: "prefers-reduced-motion", value: "reduce" }],
   });
   await viewport(1366);
-  await navigate("documentacao/");
+  await navigate("pt/documentacao/");
   assert.equal(requests.filter((r) => r.url.includes("/pagefind/")).length, 0);
   await evaluate("document.querySelector('.appearance').open=true");
   await open();
@@ -270,7 +270,7 @@ try {
   const indexed = await evaluate(
     `(async()=>{const module=await import(${JSON.stringify(new globalThis.URL("pagefind/pagefind.js", browser.base).href)});const found=await module.search(null);return Promise.all(found.results.map(async item=>{const data=await item.data();return {url:data.url,meta:data.meta}}));})()`,
   );
-  assert.equal(indexed.length, 24);
+  assert.equal(indexed.length, 22);
   for (const item of indexed) {
     const url = new globalThis.URL(item.url, browser.base);
     const base = new globalThis.URL(browser.base).pathname;
@@ -282,15 +282,13 @@ try {
     assert.equal(item.meta.language, "pt-BR");
     assert.ok(item.meta.type && item.meta.title);
   }
-  const manualIndex = indexed.find((item) => item.url.endsWith("/manual/"));
-  assert.equal(manualIndex.meta.version, "0.3.5");
-  assert.ok(manualIndex.meta.source.endsWith("/v0.3.5/DocsPublic/manual.md"));
-  assert.match(manualIndex.meta.revision, /^[0-9a-f]{40}$/);
+  // O manual da 0.3.5 saiu do site com a beta.
+  assert.ok(!indexed.some((item) => item.url.endsWith("/pt/manual/")));
   const previewIndex = indexed.find((item) =>
-    item.url.endsWith("/documentacao/previa-0-4/"),
+    item.url.endsWith("/pt/documentacao/prototipo-0-4/"),
   );
-  assert.equal(previewIndex.meta.version, "0.4");
-  assert.equal(previewIndex.meta.status, "Em desenvolvimento");
+  assert.equal(previewIndex.meta.version, "0.4.1-dev");
+  assert.equal(previewIndex.meta.status, "Protótipo");
   for (const result of report.queries)
     for (const href of [
       ...result.items.map((item) => item.href),
@@ -352,27 +350,63 @@ try {
   await evaluate("document.documentElement.style.fontSize=''");
   await key("Escape");
   await viewport(375);
-  await navigate("manual/");
+  await navigate("pt/aprender/ide/instalar/");
   await open();
   await query("depuração");
   assert.ok(
     await evaluate(
-      "[...document.querySelectorAll('.search-result-meta')].some(p=>p.textContent.includes('0.4')&&p.textContent.includes('Em desenvolvimento'))",
+      "[...document.querySelectorAll('.search-result-meta')].some(p=>p.textContent.includes('0.4.1-dev')&&p.textContent.includes('Protótipo'))",
     ),
   );
+  await query("kinein-dev");
   await evaluate(
-    "[...document.querySelectorAll('.search-section-link')].find(a=>a.pathname.endsWith('/manual/')).click()",
+    "[...document.querySelectorAll('.search-section-link')].find(a=>a.pathname.endsWith('/pt/aprender/ide/instalar/')).click()",
   );
   await waitFor(
     "!document.querySelector('.search-dialog').open && location.hash && document.activeElement.id===decodeURIComponent(location.hash.slice(1))",
   );
   report.checks.push(
-    "Seleção de seção local fecha e foca o heading; prévia identificada.",
+    "Seleção de seção local fecha e foca o heading; protótipo identificado.",
+  );
+  // Inglês: índice do próprio idioma; a ajuda diz que só as notas de
+  // atualização ainda estão em português, e os resultados ficam em inglês.
+  await key("Escape");
+  await navigate("");
+  await open();
+  assert.ok(
+    await evaluate(
+      "document.querySelector('.search-dialog').textContent.includes('Update notes are in Portuguese for now')",
+    ),
+  );
+  await query("prototype");
+  const english = await evaluate(
+    "[...document.querySelectorAll('.search-result a')].map(a=>a.pathname)",
+  );
+  const root = new globalThis.URL(browser.base).pathname;
+  assert.ok(english.length > 0);
+  assert.ok(
+    english.every((path) => !path.startsWith(`${root}pt/`)),
+    JSON.stringify(english),
+  );
+  assert.ok(english.some((path) => path.endsWith("/docs/prototype-0-4/")));
+  // Guias e estudos traduzidos também entram no índice inglês.
+  await query("ola-kinein");
+  const guides = await evaluate(
+    "[...document.querySelectorAll('.search-result a')].map(a=>a.pathname)",
+  );
+  assert.ok(
+    guides.some((path) => path.startsWith(`${root}learn/ide/`)) &&
+      guides.some((path) => path.startsWith(`${root}studies/`)) &&
+      guides.every((path) => !path.startsWith(`${root}pt/`)),
+    JSON.stringify(guides),
+  );
+  report.checks.push(
+    "Busca em inglês: índice próprio, guias e estudos traduzidos, resultados em inglês e escopo declarado.",
   );
   assert.deepEqual(browser.errors, []);
 
   // Falhas deliberadas são registradas separadamente da navegação normal.
-  await navigate("documentacao/");
+  await navigate("pt/documentacao/");
   await send("Network.setBlockedURLs", { urls: ["*pagefind/pagefind.js*"] });
   await open();
   await query("Git", "error");
@@ -382,7 +416,7 @@ try {
     "document.querySelector('.search-dialog').dataset.state==='results'",
   );
   report.checks.push("Falha do módulo com retry funcional.");
-  await navigate("documentacao/");
+  await navigate("pt/documentacao/");
   failWasm = true;
   await open();
   await query("Git", "error");
@@ -395,7 +429,7 @@ try {
     source:
       "Object.defineProperty(window,'Worker',{value:undefined,configurable:true})",
   });
-  await navigate("documentacao/");
+  await navigate("pt/documentacao/");
   await open();
   await query("Git", "error");
   assert.ok(
@@ -412,7 +446,7 @@ try {
     await viewport(width);
     await send("Emulation.setScriptExecutionDisabled", { value: true });
     await send("Page.navigate", {
-      url: new globalThis.URL("documentacao/", browser.base).href,
+      url: new globalThis.URL("pt/documentacao/", browser.base).href,
     });
     await waitFor(
       "document.readyState==='complete' && !document.documentElement.dataset.enhanced",

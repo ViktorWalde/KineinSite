@@ -1,0 +1,216 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import DemoVideo from "../demonstracao/DemoVideo.astro";
+import PreviewNotice from "../demonstracao/PreviewNotice.astro";
+import PrototypeCallout from "./PrototypeCallout.astro";
+import { pageHref, routeFor } from "../../site";
+import { prototypeDownload as prototype } from "../../data/prototype";
+import { projectStatus } from "../../data/project-status";
+import type { Locale } from "../../i18n/config";
+import "../documentacao/documentacao.css";
+import "../documentacao/previa.css";
+import "../codigo/codigo.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const english = locale === "en-US";
+const docs = routeFor("docs", locale);
+const portuguese = english ? " (in Portuguese)" : "";
+const t = english
+  ? {
+      title: "The 0.4 prototype",
+      description:
+        "See the 0.4 interface of Kinein Vectis at work: C++ code, build, run, tools and Git. Download the prototype, a build of the old Rust core that is not the current state of the IDE.",
+      kicker: `PROTOTYPE ${prototype.version} · NOT THE CURRENT IDE`,
+      h1: "The 0.4 prototype, inside.",
+      intro:
+        "The 0.4 prototype brings together the new interface, inspired by the JetBrains IDEs, and the Rust prototype core. Here you can follow a C++ project in that interface, and download the build to try it yourself.",
+      changed: `The 0.4 release planned for this interface was set aside. The review of the Rust core led to rewriting it in ${projectStatus.cxx}, as recorded in ADR-0012. The QML interface stays and will connect to the new core once levels N0 and N1 are accepted; until then, this prototype is the way to see it working.`,
+      adr: "Read ADR-0012",
+      videoTitle: "What happens in the video",
+      videoIntro:
+        "A small program computes the average of 21 and 23 °C. The project uses CMake and a local Git repository. The sequence goes from the code to the result, passing through the detected tools and the project history.",
+      steps: [
+        [
+          "0–6 s:",
+          "the file",
+          "is open in the editor, next to the project tree.",
+        ],
+        ["6–12 s:", "the build finishes and the Build panel reports success."],
+        ["12–18 s:", "the integrated terminal opens in the project folder."],
+        ["18–24 s:", "the run prints", ", the expected result."],
+        [
+          "24–30 s:",
+          "the Tools panel shows the detected tools, their versions and the missing items.",
+        ],
+        ["30–36 s:", "the Git panel shows the first commit of the example."],
+        ["36–42 s:", "the interface goes back to the terminal."],
+      ],
+      testTitle: "What you can try",
+      testText:
+        "The basic loop — open, read the code, build, run and check the output — works in the prototype. The installation and first-project guides were reproduced on this build and show its screens and limits.",
+      guides: "Getting started guides",
+      nextTitle: "Where the interface goes next",
+      nextText:
+        "The rewrite starts with C and C++; Rust and Python come back once the new core is solid. Devices, SDKs, flashing and debugging flows will be announced after they are implemented and tested. The video follows C++ on the computer.",
+      originTitle: "About this recording",
+      origin:
+        "A 0.4 development build, recorded on Linux x86_64 on October 8, 2026. The video is 42 seconds long and shows the application running.",
+      startTitle: "Start with your own project",
+      startBefore: "Follow the tutorial to",
+      startLink: "build and run your first C++ program",
+      startMiddle:
+        ". You will create the project, build it and check the output in the IDE. If something gets in the way, the",
+      troubleLink: "troubleshooting chapter",
+      startAfter: "helps separate code, compiler and environment.",
+      back: "← Back to the documentation",
+    }
+  : {
+      title: "Conheça o protótipo 0.4",
+      description:
+        "Veja a interface 0.4 da Kinein Vectis em uso: código C++, compilação, execução, ferramentas e Git. Baixe o protótipo, um build do antigo core em Rust que não é o estado atual da IDE.",
+      kicker: `PROTÓTIPO ${prototype.version} · NÃO É A IDE ATUAL`,
+      h1: "O protótipo 0.4, por dentro.",
+      intro:
+        "O protótipo 0.4 reúne a nova interface, inspirada nas IDEs JetBrains, e o core protótipo em Rust. Aqui você pode acompanhar um projeto C++ nessa interface e baixar o build para experimentar.",
+      changed: `O lançamento 0.4 planejado para esta interface foi deixado de lado. A revisão do core em Rust levou a reescrevê-lo em ${projectStatus.cxx}, como registra a ADR-0012. A interface QML continua e vai se conectar ao novo core quando os níveis N0 e N1 forem aceitos; até lá, este protótipo é o jeito de vê-la funcionando.`,
+      adr: "Ler a ADR-0012 (em inglês)",
+      videoTitle: "O que acontece no vídeo",
+      videoIntro:
+        "Um programa pequeno calcula a média de 21 e 23 °C. O projeto tem CMake e um repositório Git local. A sequência vai do código ao resultado, com uma passagem pelas ferramentas detectadas e pelo histórico do projeto.",
+      steps: [
+        [
+          "0–6 s:",
+          "o arquivo",
+          "está aberto no editor, junto à árvore do projeto.",
+        ],
+        ["6–12 s:", "a compilação termina e o painel Build informa sucesso."],
+        ["12–18 s:", "o terminal integrado abre no diretório do projeto."],
+        ["18–24 s:", "a execução imprime", ", o resultado esperado."],
+        [
+          "24–30 s:",
+          "o painel Ferramentas exibe as ferramentas detectadas, suas versões e itens ausentes.",
+        ],
+        ["30–36 s:", "o painel Git mostra o primeiro commit do exemplo."],
+        ["36–42 s:", "a interface volta ao terminal."],
+      ],
+      testTitle: "O que você pode experimentar",
+      testText:
+        "O ciclo básico — abrir, ler o código, compilar, executar e conferir a saída — funciona no protótipo. Os guias de instalação e dos primeiros projetos foram reproduzidos neste build e mostram as telas e os limites dele.",
+      guides: "Tutoriais de início",
+      nextTitle: "Para onde a interface vai",
+      nextText:
+        "A reescrita começa por C e C++; Rust e Python voltam quando o novo core estiver sólido. Dispositivos, SDKs e fluxos de gravação e depuração serão anunciados depois de implementados e testados. O vídeo acompanha C++ no computador.",
+      originTitle: "Sobre esta gravação",
+      origin:
+        "Executável de desenvolvimento da 0.4, capturado no Linux x86_64 em 8 de outubro de 2026. O vídeo tem 42 segundos e mostra a aplicação em execução.",
+      startTitle: "Comece com seu próprio projeto",
+      startBefore: "Siga o tutorial para",
+      startLink: "compilar e executar seu primeiro C++",
+      startMiddle:
+        ". Você vai criar o projeto, compilar e conferir a saída na IDE. Se encontrar uma dificuldade, o",
+      troubleLink: "capítulo de diagnóstico",
+      startAfter: "ajuda a separar código, compilador e ambiente.",
+      back: "← Voltar à documentação",
+    };
+const external = { target: "_blank", rel: "noopener noreferrer" } as const;
+---
+
+<BaseLayout
+  current="docs"
+  title={t.title}
+  description={t.description}
+  search={{
+    type: "produto",
+    version: prototype.version,
+    status: english ? "Prototype" : "Protótipo",
+  }}
+>
+  <div class="shell preview-page">
+    <header class="docs-intro enter">
+      <p class="kicker">{t.kicker}</p>
+      <h1>{t.h1}</h1>
+      <p class="docs-intro-copy">{t.intro}</p>
+      <p>
+        {t.changed}{" "}
+        <a class="inline-link" href={projectStatus.adrUrl} {...external}>
+          {t.adr} <span aria-hidden="true">↗</span>
+        </a>
+      </p>
+    </header>
+    <PreviewNotice />
+    <DemoVideo />
+    <article class="preview-article">
+      <h2 id="video">{t.videoTitle}</h2>
+      <p>{t.videoIntro}</p>
+      <ol>
+        <li>
+          <strong>{t.steps[0]?.[0]}</strong> {t.steps[0]?.[1]}{" "}
+          <code>src/main.cpp</code> {t.steps[0]?.[2]}
+        </li>
+        <li>
+          <strong>{t.steps[1]?.[0]}</strong> {t.steps[1]?.[1]}
+        </li>
+        <li>
+          <strong>{t.steps[2]?.[0]}</strong> {t.steps[2]?.[1]}
+        </li>
+        <li>
+          <strong>{t.steps[3]?.[0]}</strong> {t.steps[3]?.[1]}{" "}
+          <code>media: 22.00 C</code>
+          {t.steps[3]?.[2]}
+        </li>
+        {t.steps.slice(4).map(([time, text]) => (
+          <li>
+            <strong>{time}</strong> {text}
+          </li>
+        ))}
+      </ol>
+      <PrototypeCallout locale={locale} showAbout={false} />
+      <h2 id="try">{t.testTitle}</h2>
+      <p>
+        {t.testText}{" "}
+        <a class="inline-link" href={routeFor("guide", locale).href}>
+          {t.guides}
+        </a>
+      </p>
+      <h2 id="next">{t.nextTitle}</h2>
+      <p>{t.nextText}</p>
+      <details class="demo-origin">
+        <summary>{t.originTitle}</summary>
+        <p>{t.origin}</p>
+      </details>
+      <h2 id="start">{t.startTitle}</h2>
+      <p>
+        {t.startBefore}{" "}
+        <a
+          class="inline-link"
+          href={pageHref("/pt/aprender/ide/primeiro-projeto-cpp/", locale)}
+        >
+          {t.startLink}
+        </a>
+        {t.startMiddle}{" "}
+        <a
+          class="inline-link"
+          href={pageHref("/pt/aprender/ide/quando-algo-da-errado/", locale)}
+        >
+          {t.troubleLink}
+        </a>{" "}
+        {t.startAfter}
+      </p>
+      <p>
+        <a
+          class="inline-link"
+          href={docs.href}
+          hreflang={docs.isFallback ? docs.locale : undefined}
+        >
+          {t.back}
+          {docs.isFallback && portuguese && (
+            <span class="lang-hint">{portuguese}</span>
+          )}
+        </a>
+      </p>
+    </article>
+  </div>
+</BaseLayout>

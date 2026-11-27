@@ -1,0 +1,69 @@
+---
+import { getCollection } from "astro:content";
+import { getPublishedGuides } from "../features/aprender/guides";
+import { localizedPath, type RoutePath } from "../i18n/routing";
+import { sitePath } from "../site";
+
+// Endereços antigos, de quando o português ficava na raiz. O GitHub Pages não
+// tem redirecionamento no servidor; cada um vira uma página mínima com
+// meta refresh (permitido pela CSP), canonical e noindex.
+export async function getStaticPaths() {
+  const guides = await getPublishedGuides();
+  const studies = await getCollection(
+    "estudos",
+    ({ data }) => data.status === "verified",
+  );
+  const updates = await getCollection("atualizacoes");
+  const moved: [string, RoutePath][] = [
+    ["aprender", "/aprender/"],
+    ...guides.map((entry): [string, RoutePath] => [
+      `aprender/${entry.id}`,
+      `/aprender/${entry.id}/`,
+    ]),
+    ...studies.map((entry): [string, RoutePath] => [
+      `estudos/${entry.id}`,
+      `/estudos/${entry.id}/`,
+    ]),
+    ["atualizacoes", "/atualizacoes/"],
+    ...updates.map((entry): [string, RoutePath] => [
+      `atualizacoes/${entry.id}`,
+      `/atualizacoes/${entry.id}/`,
+    ]),
+    ["colabore", "/colabore/"],
+    ["colabore/regras", "/colabore/regras/"],
+    ["documentacao", "/documentacao/"],
+    ["documentacao/site", "/documentacao/site/"],
+    ["documentacao/previa-0-4", "/documentacao/prototipo-0-4/"],
+  ];
+  return moved.map(([legacy, path]) => ({
+    params: { legacy },
+    props: { target: localizedPath(path, "pt-BR") },
+  }));
+}
+
+interface Props {
+  target: RoutePath;
+}
+const href = sitePath(Astro.props.target);
+const absolute = Astro.site ? new URL(href, Astro.site).href : href;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content={`0; url=${href}`} />
+    <link rel="canonical" href={absolute} />
+    <title>Página movida | Kinein Vectis</title>
+  </head>
+  <body>
+    <p>
+      Esta página mudou de endereço: <a href={href}>abrir a nova página</a>.
+      <span lang="en">
+        This page moved: <a href={href}>open it</a>.
+      </span>
+    </p>
+  </body>
+</html>

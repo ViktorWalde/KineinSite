@@ -1,49 +1,125 @@
 ---
-import { sitePath } from "../../site";
+import { routeFor } from "../../site";
+import type { Locale } from "../../i18n/config";
 import PreparationRules from "./PreparationRules.astro";
 import ValidationRules from "./ValidationRules.astro";
 import SubmissionRules from "./SubmissionRules.astro";
+import EnglishPreparation from "./en/PreparationRules.astro";
+import EnglishValidation from "./en/ValidationRules.astro";
+import EnglishSubmission from "./en/SubmissionRules.astro";
+
+// O texto das regras é prosa longa: uma versão por idioma, com as mesmas
+// âncoras (#escopo, #envio…) para os links continuarem valendo.
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const english = locale === "en-US";
+const t = english
+  ? {
+      back: "← Back to Community",
+      kicker: "DELIVERY GUIDE / FOR MAINTAINER REVIEW",
+      title: "How to prepare and send your contribution.",
+      lead: [
+        "This guide explains what to send so that ",
+        " can understand, reproduce and review your help. It applies to documentation, tests, examples, interface work and specific fixes, with or without AI.",
+      ],
+      rule: "The core rule:",
+      boundary:
+        " your delivery complements the maintainer's work. It must be possible to postpone, decline or merge it without blocking the main track, changing the IDE's plan or requiring the maintainer to implement a dependency for you to continue.",
+      note: "The current technical rules of each repository remain in their own contribution documents, which are written in Portuguese. If you find a mismatch, record it in the issue and agree with the maintainer before implementing.",
+      index: "Contribution rules",
+      links: [
+        "01 / Independent scope",
+        "02 / Agree in the issue",
+        "03 / Environment and branch",
+        "04 / Implementation",
+        "05 / Validation",
+        "06 / Evidence",
+        "07 / Documentation",
+        "08 / Send the PR",
+        "09 / Delivery template",
+        "10 / Review and credit",
+        "11 / Final check",
+      ],
+    }
+  : {
+      back: "← Voltar para Colabore",
+      kicker: "GUIA DE ENTREGA / PARA REVISÃO DO MANTENEDOR",
+      title: "Como preparar e enviar sua contribuição.",
+      lead: [
+        "Este roteiro explica o que enviar para que ",
+        " consiga entender, reproduzir e revisar sua ajuda. Vale para documentação, testes, exemplos, interface e correções pontuais, com ou sem uso de IA.",
+      ],
+      rule: "A regra central:",
+      boundary:
+        " sua entrega complementa o trabalho do mantenedor. Ela deve poder ser adiada, recusada ou integrada sem bloquear a trilha principal, mudar o planejamento da IDE ou exigir que o mantenedor implemente uma dependência para você continuar.",
+      note: "As regras técnicas vigentes de cada repositório continuam nos respectivos documentos de contribuição. Se encontrar uma divergência, registre na issue e alinhe com o mantenedor antes de implementar.",
+      index: "Regras de contribuição",
+      links: [
+        "01 / Escopo independente",
+        "02 / Alinhar na issue",
+        "03 / Ambiente e branch",
+        "04 / Implementação",
+        "05 / Validação",
+        "06 / Evidências",
+        "07 / Documentação",
+        "08 / Enviar o PR",
+        "09 / Modelo de entrega",
+        "10 / Revisão e créditos",
+        "11 / Conferência final",
+      ],
+    };
+const anchors = [
+  "escopo",
+  "alinhamento",
+  "ambiente",
+  "implementacao",
+  "validacao",
+  "evidencias",
+  "documentacao",
+  "envio",
+  "modelo",
+  "revisao",
+  "checklist",
+];
 ---
 
 <article class="contribution-guide">
   <header class="contribution-intro enter">
-    <a class="inline-link" href={sitePath("/colabore/")}>
-      ← Voltar para Colabore
+    <a class="inline-link" href={routeFor("collaborate", locale).href}>
+      {t.back}
     </a>
-    <p class="kicker">GUIA DE ENTREGA / PARA REVISÃO DO MANTENEDOR</p>
-    <h1>Como preparar e enviar sua contribuição.</h1>
+    <p class="kicker">{t.kicker}</p>
+    <h1>{t.title}</h1>
     <p>
-      Este roteiro explica o que enviar para que <strong>@ViktorWalde</strong>{" "}
-      consiga entender, reproduzir e revisar sua ajuda. Vale para documentação,
-      testes, exemplos, interface e correções pontuais, com ou sem uso de IA.
+      {t.lead[0]}
+      <strong>@ViktorWalde</strong>
+      {t.lead[1]}
     </p>
     <p class="contribution-boundary">
-      <strong>A regra central:</strong> sua entrega complementa o trabalho do
-      mantenedor. Ela deve poder ser adiada, recusada ou integrada sem bloquear
-      a trilha principal, mudar o planejamento da IDE ou exigir que o mantenedor
-      implemente uma dependência para você continuar.
+      <strong>{t.rule}</strong>
+      {t.boundary}
     </p>
-    <p class="collab-note">
-      As regras técnicas vigentes de cada repositório continuam nos respectivos
-      documentos de contribuição. Se encontrar uma divergência, registre na
-      issue e alinhe com o mantenedor antes de implementar.
-    </p>
+    <p class="collab-note">{t.note}</p>
   </header>
-  <nav class="contribution-index" aria-label="Regras de contribuição">
-    <a href="#escopo">01 / Escopo independente</a>
-    <a href="#alinhamento">02 / Alinhar na issue</a>
-    <a href="#ambiente">03 / Ambiente e branch</a>
-    <a href="#implementacao">04 / Implementação</a>
-    <a href="#validacao">05 / Validação</a>
-    <a href="#evidencias">06 / Evidências</a>
-    <a href="#documentacao">07 / Documentação</a>
-    <a href="#envio">08 / Enviar o PR</a>
-    <a href="#modelo">09 / Modelo de entrega</a>
-    <a href="#revisao">10 / Revisão e créditos</a>
-    <a href="#checklist">11 / Conferência final</a>
+  <nav class="contribution-index" aria-label={t.index}>
+    {anchors.map((anchor, index) => (
+      <a href={`#${anchor}`}>{t.links[index]}</a>
+    ))}
   </nav>
 
-  <PreparationRules />
-  <ValidationRules />
-  <SubmissionRules />
+  {english ? (
+    <>
+      <EnglishPreparation />
+      <EnglishValidation />
+      <EnglishSubmission />
+    </>
+  ) : (
+    <>
+      <PreparationRules />
+      <ValidationRules />
+      <SubmissionRules />
+    </>
+  )}
 </article>

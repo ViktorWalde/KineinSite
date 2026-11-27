@@ -129,6 +129,13 @@ composição foi aprovada explicitamente pelo mantenedor após a prévia.
 Sem botões decorativos de Windows/macOS, checksums inventados ou alegação de
 compatibilidade universal. Não alterar uma release da IDE como parte do site.
 
+Em F (26/11) o painel passou a ter o protótipo 0.4 como pacote principal,
+por pedido do mantenedor, com aviso de que não é a IDE atual. Na rodada 2 do
+mesmo dia, também a pedido dele, a beta 0.3.5 saiu do painel e do site, e o
+manual da 0.3.5 foi removido (N-03 e B-04 deixam de se aplicar ao manual por
+essa decisão explícita; as demais garantias seguem). O pacote ainda não tem
+release: D-01 vale para ele só depois de `check:prototype-release` aprovado.
+
 ## E — Comunidade e rodapé
 
 | ID   | Requisito e estado                                                      | Evidência/critério de conclusão                                                                                 |
@@ -139,15 +146,22 @@ compatibilidade universal. Não alterar uma release da IDE como parte do site.
 
 ## F — Internacionalização e SEO
 
-| ID   | Requisito e estado                                                                           | Evidência/critério de conclusão                                                                                                              |
-| ---- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| F-01 | Reutilizar configuração, mensagens e roteamento — **existente para a moldura compartilhada** | Paridade tipada, datas UTC, base e fallback; ampliar textos dos demais componentes sem duplicar HTML                                         |
-| F-02 | Conteúdo essencial completo e revisado por destino — **pendente**                            | Lista de rotas assumidas antes de traduzir; glossário, identidade estável, fonte/revisão e atualizações pendentes verificáveis               |
-| F-03 | Seletor e metadados reais — **parcial**                                                      | Só equivalências existentes; fallback explícito; `lang`, canonical, Open Graph e hreflang coerentes; sitemap só com páginas indexáveis reais |
+| ID   | Requisito e estado                                                                     | Evidência/critério de conclusão                                                                                                              |
+| ---- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| F-01 | Reutilizar configuração, mensagens e roteamento — **ampliado em F: inglês padrão**     | Paridade tipada, datas UTC, base e fallback; ampliar textos dos demais componentes sem duplicar HTML                                         |
+| F-02 | Conteúdo essencial completo e revisado por destino — **parcial (falta Atualizações)**  | Lista de rotas assumidas antes de traduzir; glossário, identidade estável, fonte/revisão e atualizações pendentes verificáveis               |
+| F-03 | Seletor e metadados reais — **seletor por ícone e alternates das equivalências reais** | Só equivalências existentes; fallback explícito; `lang`, canonical, Open Graph e hreflang coerentes; sitemap só com páginas indexáveis reais |
 
-Hoje não há edição inglesa de páginas. Não declarar o site inteiro bilíngue
-ao traduzir apenas a HUD. Revisão técnica e completude editorial fazem parte
-do aceite, não apenas do build. Manter as URLs portuguesas existentes.
+Desde F (26/11) o inglês é o idioma padrão na raiz e o português fica em
+`/pt/`, por pedido do mantenedor; os endereços portugueses antigos
+redirecionam para `/pt/`. Desde a rodada 4, home, protótipo, Documentação,
+Aprender (8 capítulos), estudos (5) e Comunidade (com as regras) existem em
+inglês; as notas de atualização continuam em português e são declaradas
+“in Portuguese” onde aparecem. As coleções `learn` e `studies` registram
+origem e SHA-256 e `check-translations.mjs` recusa cópia desatualizada;
+`translatedPages` liga cada tradução à origem. Glossário e revisão humana do
+inglês continuam no aceite.
+Detalhes em [F-INGLES-PROTOTIPO.md](F-INGLES-PROTOTIPO.md).
 
 ## G — Qualidade
 

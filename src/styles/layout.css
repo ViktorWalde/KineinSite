@@ -59,7 +59,7 @@
     color: var(--text);
   }
 
-  .footer-group .footer-link span {
+  .footer-group .footer-link span[aria-hidden="true"] {
     color: var(--accent);
   }
 

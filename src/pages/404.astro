@@ -1,32 +1,35 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { releaseUrl, sitePath, siteRepositoryUrl } from "../site";
+import { downloadHref, routeFor, siteRepositoryUrl } from "../site";
 import "../features/erro/erro.css";
 
 // O GitHub Pages serve dist/404.html em qualquer caminho inexistente do
-// site, então todo link aqui é absoluto (sitePath) e a página não é indexada.
+// site, então todo link aqui é absoluto e a página não é indexada. O inglês
+// é o idioma padrão; um link leva ao início em português.
+const docs = routeFor("docs", "en-US");
 const destinations = [
   {
-    href: sitePath("/"),
-    label: "Página inicial",
-    detail: "Versão pública, novidades e o que vem a seguir.",
+    href: routeFor("home", "en-US").href,
+    label: "Home page",
+    detail: "The project, where the rewrite stands and the 0.4 prototype.",
   },
   {
-    href: sitePath("/documentacao/"),
-    label: "Documentação",
-    detail: "Manual, trilhas de estudo e referências.",
+    href: downloadHref("en-US"),
+    label: "Download the prototype",
+    detail:
+      "The 0.4 prototype for Linux x86_64. It is not the current state of the IDE.",
   },
   {
-    href: sitePath("/atualizacoes/"),
-    label: "Atualizações",
-    detail: "Notas de cada versão publicada.",
+    href: docs.href,
+    label: "Documentation",
+    detail: "Guides, study tracks and references.",
   },
 ];
 ---
 
 <BaseLayout
-  title="Página não encontrada"
-  description="O endereço pedido não existe no site da Kinein Vectis."
+  title="Page not found"
+  description="The requested address does not exist on the Kinein Vectis site."
   noindex
 >
   <div class="not-found shell">
@@ -34,10 +37,10 @@ const destinations = [
       <p class="not-found-code" aria-hidden="true">
         404
       </p>
-      <h1>Não encontramos esta página.</h1>
+      <h1>We couldn't find this page.</h1>
       <p>
-        O endereço pode ter mudado ou ter sido digitado com algum erro. Escolha
-        um ponto de partida abaixo.
+        The address may have changed or been mistyped. Pick a starting point
+        below.
       </p>
     </header>
     <ul class="not-found-links auto-grid">
@@ -53,23 +56,25 @@ const destinations = [
       ))}
     </ul>
     <p class="not-found-note">
-      Chegou aqui por um link do próprio site? Avise no{" "}
+      Did you get here from a link on this site? Let us know in the{" "}
       <a
         class="inline-link"
         href={`${siteRepositoryUrl}/issues`}
         target="_blank"
         rel="noopener noreferrer"
       >
-        repositório do site <span aria-hidden="true">↗</span>
+        site repository <span aria-hidden="true">↗</span>
       </a>
-      . Procurando a IDE? O{" "}
+      .
+    </p>
+    <p class="not-found-note" lang="pt-BR">
+      Procurando a versão em português?{" "}
       <a
         class="inline-link"
-        href={releaseUrl}
-        target="_blank"
-        rel="noopener noreferrer"
+        href={routeFor("home", "pt-BR").href}
+        hreflang="pt-BR"
       >
-        beta está disponível no GitHub <span aria-hidden="true">↗</span>
+        Página inicial em português
       </a>
       .
     </p>

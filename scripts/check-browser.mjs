@@ -6,15 +6,8 @@ import { openBrowser } from "./lib/browser.mjs";
 
 const browser = await openBrowser();
 const { send, evaluate } = browser;
-async function navigate(route = "") {
-  await browser.navigate(route);
-  // Esta suíte exercita a prévia nas galerias e vídeos. O beta é agora o
-  // padrão público, coberto também pelo teste específico da experiência.
-  if (route === "")
-    await evaluate(
-      "document.querySelector('#gallery-preview-tab').click(); document.querySelector('#compare-preview-tab').click()",
-    );
-}
+// O site mostra só o protótipo 0.4: uma galeria e uma gravação.
+const navigate = (route = "") => browser.navigate(route);
 const output = "test-results/browser";
 await mkdir(output, { recursive: true });
 const report = [];
@@ -103,34 +96,23 @@ try {
   );
   await navigate();
   const gallery = await evaluate(
-    `(() => {const frames=[...document.querySelectorAll('.ide-preview-frame')],preview=document.querySelector('#gallery-preview .ide-preview-frame'),beta=document.querySelector('#gallery-beta .ide-preview-frame'); const tabs=preview.querySelectorAll('.ide-tab');tabs[0].focus();tabs[0].dispatchEvent(new KeyboardEvent('keydown',{key:'End',bubbles:true})); return {count:frames.length,selected:tabs[1].getAttribute('aria-selected'),focus:document.activeElement.id,other:beta.querySelector('.ide-tab').getAttribute('aria-selected'),panels:[...preview.querySelectorAll('.ide-shot')].map(p=>p.hidden)};})()`,
+    `(() => {const frames=[...document.querySelectorAll('.ide-preview-frame')],preview=document.querySelector('#gallery-preview .ide-preview-frame'); const tabs=preview.querySelectorAll('.ide-tab');tabs[0].focus();tabs[0].dispatchEvent(new KeyboardEvent('keydown',{key:'End',bubbles:true})); return {count:frames.length,selected:tabs[1].getAttribute('aria-selected'),focus:document.activeElement.id,panels:[...preview.querySelectorAll('.ide-shot')].map(p=>p.hidden)};})()`,
   );
-  assert.equal(gallery.count, 2);
+  assert.equal(gallery.count, 1);
   assert.equal(gallery.selected, "true");
-  assert.equal(gallery.other, "true");
   assert.deepEqual(gallery.panels, [true, false]);
   assert.ok(gallery.focus.endsWith("ambiente"));
   report.push(
-    "Galerias independentes: navegação por teclado e painéis corretos.",
+    "Galeria do protótipo: navegação por teclado e painéis corretos.",
   );
-  const versions = await evaluate(`(() => {
-    const tab = document.querySelector('#gallery-preview-tab');
-    tab.focus(); tab.dispatchEvent(new KeyboardEvent('keydown',{key:'Home',bubbles:true}));
-    return {selected: document.querySelector('#gallery-beta-tab').getAttribute('aria-selected'),hidden:document.querySelector('#gallery-preview').hidden,inner:document.querySelector('#preview-tab-ambiente').getAttribute('aria-selected'),focus:document.activeElement.id};
-  })()`);
-  assert.equal(versions.selected, "true");
-  assert.ok(versions.hidden);
-  assert.equal(versions.inner, "true");
-  assert.equal(versions.focus, "gallery-beta-tab");
-  report.push("Troca de versão nas capturas preserva as abas de cada galeria.");
   // Trocas interrompidas precisam manter somente o último painel acessível,
   // sem deixar a imagem de saída ou sua animação cobrindo os controles.
   const swapping = await evaluate(`(() => {
-    const first=document.querySelector('#compare-preview-tab');
-    const second=document.querySelector('#compare-beta-tab');
-    second.click();
-    const previous=document.querySelector('#compare-preview');
-    const next=document.querySelector('#compare-beta');
+    const first=document.querySelector('#preview-tab-editor');
+    const second=document.querySelector('#preview-tab-ambiente');
+    first.click();second.click();
+    const previous=document.querySelector('#preview-shot-editor');
+    const next=document.querySelector('#preview-shot-ambiente');
     const result={hidden:previous.hidden,inert:previous.inert,leaving:previous.classList.contains('is-leaving'),entering:next.getAnimations().length>0};
     first.click();second.click();first.click();
     return result;
@@ -144,7 +126,7 @@ try {
   await delay(500);
   assert.ok(
     await evaluate(
-      `document.querySelectorAll('.is-leaving').length===0 && !document.querySelector('#compare-preview').hidden && document.querySelector('#compare-beta').hidden`,
+      `document.querySelectorAll('.is-leaving').length===0 && !document.querySelector('#preview-shot-editor').hidden && document.querySelector('#preview-shot-ambiente').hidden`,
     ),
   );
   report.push(
@@ -152,30 +134,40 @@ try {
   );
   for (const route of [
     "",
-    "documentacao/",
-    "documentacao/site/",
-    "colabore/",
-    "colabore/regras/",
-    "documentacao/previa-0-4/",
-    "manual/",
-    "aprender/",
-    "aprender/ide/instalar/",
-    "aprender/ide/conhecer-a-tela/",
-    "aprender/ide/busca-e-atalhos/",
-    "aprender/ide/git/",
-    "aprender/ide/quando-algo-da-errado/",
-    "atualizacoes/",
-    "atualizacoes/0-3-5/",
-    "atualizacoes/0-2-0/",
+    "pt/",
+    "learn/ide/install/",
+    "docs/prototype-0-4/",
+    "pt/documentacao/",
+    "pt/documentacao/site/",
+    "pt/colabore/",
+    "pt/colabore/regras/",
+    "pt/documentacao/prototipo-0-4/",
+    "pt/aprender/",
+    "pt/aprender/ide/instalar/",
+    "pt/aprender/ide/conhecer-a-tela/",
+    "pt/aprender/ide/busca-e-atalhos/",
+    "pt/aprender/ide/git/",
+    "pt/aprender/ide/quando-algo-da-errado/",
+    "pt/atualizacoes/",
+    "pt/atualizacoes/0-4-1-dev/",
     "404.html",
-    "estudos/c/primeiros-passos/",
-    "estudos/cpp/primeiros-passos/",
-    "estudos/rust/primeiros-passos/",
-    "estudos/python/primeiros-passos/",
-    "aprender/ide/primeiro-projeto-cpp/",
-    "aprender/ide/primeiro-projeto-rust/",
-    "aprender/ide/primeiro-projeto-python/",
-    "estudos/cpp/telemetria-local/",
+    "pt/estudos/c/primeiros-passos/",
+    "pt/estudos/cpp/primeiros-passos/",
+    "pt/estudos/rust/primeiros-passos/",
+    "pt/estudos/python/primeiros-passos/",
+    "pt/aprender/ide/primeiro-projeto-cpp/",
+    "pt/aprender/ide/primeiro-projeto-rust/",
+    "pt/aprender/ide/primeiro-projeto-python/",
+    "pt/estudos/cpp/telemetria-local/",
+    "learn/",
+    "learn/ide/screen-tour/",
+    "learn/ide/git/",
+    "docs/",
+    "docs/site/",
+    "community/",
+    "community/rules/",
+    "studies/c/first-steps/",
+    "studies/cpp/local-telemetry/",
   ]) {
     await navigate(route);
     for (const width of [320, 768, 1440]) {
@@ -188,27 +180,33 @@ try {
         "document.querySelectorAll('.flow-lines').length",
       );
       const expected =
-        route === ""
+        route === "" || route === "pt/"
           ? await evaluate("document.querySelectorAll('.home-topic').length")
           : 2;
       assert.equal(count, expected);
     }
   }
   report.push(
-    "25 páginas, 3 larguras: sem overflow; fluxos vetoriais presentes.",
+    "35 páginas (inglês e português), 3 larguras: sem overflow; fluxos vetoriais presentes.",
   );
   await media(true);
   for (const route of [
     "",
-    "documentacao/",
-    "colabore/",
-    "colabore/regras/",
-    "documentacao/previa-0-4/",
-    "manual/",
-    "aprender/",
-    "aprender/ide/busca-e-atalhos/",
-    "estudos/cpp/primeiros-passos/",
-    "atualizacoes/0-3-5/",
+    "pt/",
+    "learn/ide/install/",
+    "pt/documentacao/",
+    "pt/colabore/",
+    "pt/colabore/regras/",
+    "pt/documentacao/prototipo-0-4/",
+    "docs/prototype-0-4/",
+    "pt/aprender/",
+    "pt/aprender/ide/busca-e-atalhos/",
+    "pt/estudos/cpp/primeiros-passos/",
+    "pt/atualizacoes/0-4-1-dev/",
+    "docs/",
+    "community/",
+    "community/rules/",
+    "learn/ide/first-cpp-project/",
   ]) {
     await navigate(route);
     await evaluate("document.documentElement.style.fontSize='200%'");
@@ -218,7 +216,7 @@ try {
         await evaluate("document.documentElement.scrollWidth <= innerWidth"),
         `Texto ampliado: ${route} ${width}`,
       );
-      if (route === "") {
+      if (route === "" || route === "pt/") {
         assert.ok(
           await evaluate(
             `(() => {const copy=document.querySelector('.hero-copy').getBoundingClientRect();const layout=document.querySelector('.hero-layout').getBoundingClientRect();return copy.left>=layout.left-1 && copy.right<=layout.right+1;})()`,
@@ -228,7 +226,7 @@ try {
       }
     }
   }
-  report.push("Texto ampliado a 200%: 10 páginas, 3 larguras sem overflow.");
+  report.push("Texto ampliado a 200%: 16 páginas, 3 larguras sem overflow.");
   await media();
   await navigate();
   assert.ok(
@@ -355,7 +353,7 @@ try {
   report.push(
     "Movimento reduzido: vetores estáticos e troca de tema imediata.",
   );
-  await navigate("documentacao/previa-0-4/");
+  await navigate("pt/documentacao/prototipo-0-4/");
   const video = await evaluate(
     `(async()=>{const v=document.querySelector('video');v.load();await new Promise((resolve,reject)=>{v.addEventListener('loadeddata',resolve,{once:true});v.addEventListener('error',()=>reject(new Error('Falha no vídeo')),{once:true});});return {duration:v.duration,width:v.videoWidth,height:v.videoHeight,controls:v.controls,autoplay:v.autoplay,paused:v.paused,loop:v.loop,muted:v.muted,inline:v.playsInline,preload:v.preload,track:!!v.querySelector('track')};})()`,
   );
@@ -368,7 +366,7 @@ try {
   report.push(
     "Vídeo decodificado: 42 s, 1600×1000, loop e controles; movimento reduzido impede autoplay.",
   );
-  await navigate("estudos/c/primeiros-passos/");
+  await navigate("pt/estudos/c/primeiros-passos/");
   await send("Emulation.setFocusEmulationEnabled", { enabled: true });
   await send("Browser.grantPermissions", {
     origin: new globalThis.URL(browser.base).origin,
@@ -387,62 +385,43 @@ try {
   const mediaFiles = await evaluate(
     `(async()=>{const result=[];for(const video of document.querySelectorAll('video')){video.preload='auto';const loaded=new Promise((resolve,reject)=>{video.addEventListener('loadeddata',resolve,{once:true});video.addEventListener('error',()=>reject(new Error('Vídeo não carregou')),{once:true});});video.load();await loaded;result.push(video.duration);}return result;})()`,
   );
-  assert.deepEqual(mediaFiles, [42, 24]);
-  report.push(
-    "As duas gravações locais decodificam corretamente na página inicial.",
-  );
+  assert.deepEqual(mediaFiles, [42]);
+  report.push("A gravação local decodifica corretamente na página inicial.");
   await media();
   await navigate();
   await viewport(1366, 768);
   await evaluate(
-    "document.querySelector('#compare-preview video').scrollIntoView({block:'center',behavior:'instant'})",
+    "document.querySelector('#demos video').scrollIntoView({block:'center',behavior:'instant'})",
   );
   await waitFor(
-    "!document.querySelector('#compare-preview video').paused && document.querySelector('#compare-preview video').currentTime > 0",
+    "!document.querySelector('#demos video').paused && document.querySelector('#demos video').currentTime > 0",
     "A prévia deve iniciar automaticamente ao aparecer",
   );
-  assert.ok(
-    await evaluate(
-      "document.querySelector('#compare-preview video').muted && document.querySelector('#compare-beta video').paused",
-    ),
-  );
-  await evaluate(
-    "document.querySelector('#compare-preview video').currentTime = 41.8",
-  );
+  assert.ok(await evaluate("document.querySelector('#demos video').muted"));
+  await evaluate("document.querySelector('#demos video').currentTime = 41.8");
   await waitFor(
-    "document.querySelector('#compare-preview video').currentTime < 2 && !document.querySelector('#compare-preview video').paused",
+    "document.querySelector('#demos video').currentTime < 2 && !document.querySelector('#demos video').paused",
     "O vídeo deve repetir ao chegar ao fim",
   );
-  await evaluate(
-    "document.querySelector('#compare-preview [data-demo-toggle]').click()",
-  );
+  await evaluate("document.querySelector('#demos [data-demo-toggle]').click()");
   await waitFor(
-    "document.querySelector('#compare-preview video').paused",
+    "document.querySelector('#demos video').paused",
     "Pausar deve interromper a reprodução",
   );
   await evaluate("scrollTo({top:0,left:0,behavior:'instant'})");
   await delay(150);
   await evaluate(
-    "document.querySelector('#compare-preview video').scrollIntoView({block:'center',behavior:'instant'})",
+    "document.querySelector('#demos video').scrollIntoView({block:'center',behavior:'instant'})",
   );
   await delay(150);
   assert.ok(
-    await evaluate("document.querySelector('#compare-preview video').paused"),
+    await evaluate("document.querySelector('#demos video').paused"),
     "A pausa escolhida deve persistir ao rolar",
   );
-  await evaluate(
-    "document.querySelector('#compare-preview [data-demo-toggle]').click()",
-  );
+  await evaluate("document.querySelector('#demos [data-demo-toggle]').click()");
   await waitFor(
-    "!document.querySelector('#compare-preview video').paused",
+    "!document.querySelector('#demos video').paused",
     "Reproduzir deve retomar o vídeo",
-  );
-  await evaluate(
-    "document.querySelector('#compare-preview-tab').dispatchEvent(new KeyboardEvent('keydown',{key:'End',bubbles:true}))",
-  );
-  await waitFor(
-    "document.querySelector('#compare-preview video').paused && !document.querySelector('#compare-beta video').paused",
-    "Só a versão visível deve reproduzir",
   );
   await evaluate("scrollTo({top:0,left:0,behavior:'instant'})");
   await waitFor(
@@ -450,18 +429,29 @@ try {
     "Vídeos fora da tela devem pausar",
   );
   report.push(
-    "Vídeos: autoplay visível, loop, pausa persistente, alternância de versão e pausa fora da tela.",
+    "Vídeo: autoplay visível, loop, pausa persistente e pausa fora da tela.",
   );
 
   for (const [route, next] of [
-    ["aprender/ide/instalar/", "aprender/ide/primeiro-projeto-cpp/"],
-    ["aprender/ide/primeiro-projeto-cpp/", "estudos/cpp/primeiros-passos/"],
-    ["estudos/cpp/primeiros-passos/", "estudos/cpp/telemetria-local/"],
-    ["aprender/ide/primeiro-projeto-rust/", "estudos/rust/primeiros-passos/"],
+    ["pt/aprender/ide/instalar/", "pt/aprender/ide/primeiro-projeto-cpp/"],
     [
-      "aprender/ide/primeiro-projeto-python/",
-      "estudos/python/primeiros-passos/",
+      "pt/aprender/ide/primeiro-projeto-cpp/",
+      "pt/estudos/cpp/primeiros-passos/",
     ],
+    ["pt/estudos/cpp/primeiros-passos/", "pt/estudos/cpp/telemetria-local/"],
+    [
+      "pt/aprender/ide/primeiro-projeto-rust/",
+      "pt/estudos/rust/primeiros-passos/",
+    ],
+    [
+      "pt/aprender/ide/primeiro-projeto-python/",
+      "pt/estudos/python/primeiros-passos/",
+    ],
+    ["learn/ide/install/", "learn/ide/first-cpp-project/"],
+    ["learn/ide/first-cpp-project/", "studies/cpp/first-steps/"],
+    ["studies/cpp/first-steps/", "studies/cpp/local-telemetry/"],
+    ["learn/ide/first-rust-project/", "studies/rust/first-steps/"],
+    ["learn/ide/first-python-project/", "studies/python/first-steps/"],
   ]) {
     await navigate(route);
     assert.equal(
@@ -470,7 +460,7 @@ try {
     );
   }
   report.push(
-    "C++, Rust e Python: cada etapa leva à continuação do próprio projeto.",
+    "C++, Rust e Python, nos dois idiomas: cada etapa leva à continuação do próprio projeto.",
   );
   await navigate();
   for (const [width, height] of [
@@ -483,7 +473,7 @@ try {
     await viewport(width, height);
     assert.ok(
       await evaluate(
-        `(() => {const v=document.querySelector('#compare-preview video');const image=document.querySelector('#gallery-preview .ide-shot:not([hidden]) img');return [v,image].every(el=>{const r=el.getBoundingClientRect();return r.width <= innerWidth && r.height <= innerHeight * .65 + 1 && Math.abs(r.width/r.height-1.6)<.02;});})()`,
+        `(() => {const v=document.querySelector('#demos video');const image=document.querySelector('#gallery-preview .ide-shot:not([hidden]) img');return [v,image].every(el=>{const r=el.getBoundingClientRect();return r.width <= innerWidth && r.height <= innerHeight * .65 + 1 && Math.abs(r.width/r.height-1.6)<.02;});})()`,
       ),
       `Proporção e tamanho da mídia: ${width}×${height}`,
     );
@@ -528,7 +518,7 @@ try {
     "Mídias em 5 tamanhos: proporção preservada, altura limitada; captura amplia, ajusta e fecha por teclado.",
   );
 
-  await navigate("aprender/ide/primeiro-projeto-cpp/");
+  await navigate("pt/aprender/ide/primeiro-projeto-cpp/");
   await evaluate("document.querySelector('.guide-image-open').click()");
   await evaluate("document.querySelector('dialog[open] img').decode()");
   assert.ok(
@@ -545,140 +535,6 @@ try {
     "As capturas dos tutoriais também podem ser ampliadas sem sair da lição.",
   );
 
-  await media();
-  await viewport(1366, 900);
-  await navigate("manual/");
-  assert.ok(
-    await evaluate(
-      `document.getElementById('2-o-layout').nextElementSibling.matches('.manual-layout') && !document.querySelector('.manual-article').textContent.includes('App Bar:')`,
-    ),
-    "O layout deve mostrar a captura real no lugar do desenho",
-  );
-  await evaluate(
-    `document.querySelector('.manual-layout').scrollIntoView({behavior:'instant',block:'center'});document.querySelector('.manual-layout img').decode()`,
-  );
-  assert.ok(
-    await evaluate(
-      `document.querySelector('.manual-layout img').naturalWidth > 0 && document.querySelector('.manual-layout img').srcset.includes('720w') && document.querySelector('.manual-layout .label').textContent.includes('0.3.5')`,
-    ),
-    "A captura do beta deve ter versões responsivas e decodificar",
-  );
-  await writeFile(
-    `${output}/manual-layout-desktop.png`,
-    await browser.screenshot(),
-  );
-  await evaluate(`document.querySelector('.manual-layout-open').click()`);
-  await evaluate(
-    `document.querySelector('.manual-layout dialog img').decode()`,
-  );
-  assert.ok(
-    await evaluate(`document.querySelector('.manual-layout dialog').open`),
-  );
-  await send("Input.dispatchKeyEvent", {
-    type: "keyDown",
-    key: "Escape",
-    windowsVirtualKeyCode: 27,
-  });
-  await send("Input.dispatchKeyEvent", {
-    type: "keyUp",
-    key: "Escape",
-    windowsVirtualKeyCode: 27,
-  });
-  await waitFor(
-    `!document.querySelector('.manual-layout dialog').open && document.activeElement.matches('.manual-layout-open')`,
-    "Escape deve fechar a captura do manual e devolver o foco",
-  );
-  await evaluate(`window.scrollTo({top:0,behavior:'instant'})`);
-  assert.equal(
-    await evaluate("document.querySelectorAll('[data-manual-chapter]').length"),
-    12,
-  );
-  assert.ok(
-    await evaluate(
-      `document.querySelector('[data-manual-outline]').open && document.querySelectorAll('.manual-table-scroll').length===document.querySelectorAll('.manual-article table').length`,
-    ),
-  );
-  await evaluate(
-    `document.querySelector('#manual-search').value='git';document.querySelector('#manual-search').dispatchEvent(new Event('input'));`,
-  );
-  assert.ok(
-    await evaluate(
-      `document.querySelectorAll('[data-manual-chapter]:not([hidden])').length===1 && document.querySelector('[data-manual-chapter]:not([hidden]) details').open && [...document.querySelectorAll('[data-manual-topic]:not([hidden]) a')].some(a=>a.textContent.includes('Git'))`,
-    ),
-  );
-  await evaluate(
-    `document.querySelector('#manual-search').value='analise';document.querySelector('#manual-search').dispatchEvent(new Event('input'));`,
-  );
-  assert.equal(
-    await evaluate(
-      "document.querySelectorAll('[data-manual-chapter]:not([hidden])').length",
-    ),
-    1,
-  );
-  await evaluate(
-    `document.querySelector('#manual-search').value='zzsemresultado';document.querySelector('#manual-search').dispatchEvent(new Event('input'));`,
-  );
-  assert.ok(
-    await evaluate(
-      `!document.querySelector('[data-manual-empty]').hidden && document.querySelector('[data-manual-results]').textContent.startsWith('0')`,
-    ),
-  );
-  await evaluate(
-    `document.querySelector('#manual-search').value='';document.querySelector('#manual-search').dispatchEvent(new Event('input'));`,
-  );
-  assert.equal(
-    await evaluate(
-      "document.querySelectorAll('[data-manual-chapter]:not([hidden])').length",
-    ),
-    12,
-  );
-  await evaluate(
-    `Promise.allSettled(document.querySelector('.manual-header').getAnimations({subtree:true}).map(animation=>animation.finished))`,
-  );
-  await writeFile(`${output}/manual-desktop.png`, await browser.screenshot());
-  await viewport(390, 844);
-  await waitFor(
-    "!document.querySelector('[data-manual-outline]').open",
-    "Índice do manual deve recolher no celular",
-  );
-  await delay(250);
-  await writeFile(`${output}/manual-mobile.png`, await browser.screenshot());
-  await evaluate(
-    `document.querySelector('[data-manual-outline] > summary').click();document.querySelector('#manual-search').value='git';document.querySelector('#manual-search').dispatchEvent(new Event('input'));`,
-  );
-  await delay(300);
-  await evaluate(
-    `document.querySelector('[data-manual-topic]:not([hidden]) a').click()`,
-  );
-  await waitFor(
-    `!document.querySelector('[data-manual-outline]').open && document.activeElement.matches('h3') && document.querySelector('[data-section-nav] [aria-current="true"]')?.hash === '#'+document.activeElement.id`,
-    "Escolher subseção deve fechar o índice, levar ao título e marcá-lo em leitura",
-  );
-  await delay(250);
-  assert.ok(
-    await evaluate(
-      `document.querySelector('.manual-sidebar').getBoundingClientRect().top===8 && document.activeElement.getBoundingClientRect().top >= document.querySelector('.manual-sidebar').getBoundingClientRect().bottom`,
-    ),
-  );
-  await evaluate(
-    `document.querySelector('#manual-search').value='';document.querySelector('#manual-search').dispatchEvent(new Event('input'));document.querySelector('.manual-table-scroll').scrollIntoView({behavior:'instant',block:'start'});`,
-  );
-  assert.ok(
-    await evaluate(
-      `(() => {const table=document.querySelector('.manual-table-scroll');const before=table.scrollLeft;table.scrollLeft=100;return table.scrollLeft>before && document.documentElement.scrollWidth<=innerWidth;})()`,
-    ),
-  );
-  await evaluate(
-    `(() => {const table=document.querySelector('.manual-table-scroll');table.scrollLeft=0;table.previousElementSibling.scrollIntoView({behavior:'instant',block:'start'});})()`,
-  );
-  await writeFile(
-    `${output}/manual-mobile-table.png`,
-    await browser.screenshot(),
-  );
-  report.push(
-    "Manual: busca sem depender de acentos, subseções, aviso de busca vazia, índice móvel com foco e tabelas sem overflow da página.",
-  );
-
   await media(true);
   await navigate();
   assert.ok(
@@ -688,14 +544,14 @@ try {
   );
   assert.equal(
     await evaluate(
-      "getComputedStyle(document.querySelector('.demo-switcher'),'::before').transitionDuration",
+      "getComputedStyle(document.querySelector('.ide-tabs'),'::before').transitionDuration",
     ),
     "0s",
   );
-  await evaluate(`document.querySelector('#compare-beta-tab').click()`);
+  await evaluate(`document.querySelector('#preview-tab-ambiente').click()`);
   assert.ok(
     await evaluate(
-      `document.querySelectorAll('.is-leaving').length===0 && document.querySelector('#compare-beta').getAnimations().length===0`,
+      `document.querySelectorAll('.is-leaving').length===0 && document.querySelector('#preview-shot-ambiente').getAnimations().length===0`,
     ),
   );
   report.push(
@@ -721,12 +577,12 @@ try {
   assert.ok(imageReady, "Captura da prévia deve carregar e decodificar");
   await writeFile(`${output}/gallery.png`, await browser.screenshot());
   await evaluate(
-    "document.querySelector('#desenvolvimento').scrollIntoView({behavior:'instant'})",
+    "document.querySelector('#demos').scrollIntoView({behavior:'instant'})",
   );
   await writeFile(`${output}/desenvolvimento.png`, await browser.screenshot());
   await viewport(320);
   await evaluate(
-    "document.querySelector('#desenvolvimento').scrollIntoView({behavior:'instant'})",
+    "document.querySelector('#demos').scrollIntoView({behavior:'instant'})",
   );
   await writeFile(`${output}/mobile.png`, await browser.screenshot());
   assert.deepEqual(browser.errors, [], "Erros de console/CSP");

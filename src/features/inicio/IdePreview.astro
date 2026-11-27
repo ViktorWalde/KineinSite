@@ -1,8 +1,39 @@
 ---
-import { ideScreens } from "../../data/ide-screens";
+import { screensFor } from "../../data/ide-screens";
 import { developmentScreens } from "../../data/development-screens";
 import IdeGallery from "./IdeGallery.astro";
-import { downloadPath, sitePath } from "../../site";
+import DemoVideo from "../demonstracao/DemoVideo.astro";
+import { routeFor } from "../../site";
+import type { Locale } from "../../i18n/config";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const prototype = screensFor(developmentScreens, locale);
+const copy = {
+  "en-US": {
+    kicker: "THE REAL KINEIN VECTIS INTERFACE",
+    title: "Your code, inside Vectis.",
+    intro:
+      "These are real screenshots of the 0.4 prototype interface, which runs on the old Rust core that the C++23 rewrite replaces. Select a screenshot to enlarge it.",
+    prototypeTitle: "Prototype 0.4 · not the current IDE",
+    prototypeLabel: "Screens of the 0.4 prototype",
+    videoTitle: "In motion: a C++ program, from code to result",
+    more: "More about the 0.4 prototype",
+  },
+  "pt-BR": {
+    kicker: "A INTERFACE REAL DA VECTIS",
+    title: "Seu código, dentro da Vectis.",
+    intro:
+      "Estas são capturas reais da interface do protótipo 0.4, que roda sobre o antigo core em Rust que a reescrita em C++23 substitui. Selecione uma captura para ampliar.",
+    prototypeTitle: "Protótipo 0.4 · não é a IDE atual",
+    prototypeLabel: "Telas do protótipo 0.4",
+    videoTitle: "Em movimento: um programa C++, do código ao resultado",
+    more: "Mais sobre o protótipo 0.4",
+  },
+} as const;
+const t = copy[locale];
 ---
 
 <section
@@ -11,88 +42,22 @@ import { downloadPath, sitePath } from "../../site";
   aria-labelledby="interface-title"
 >
   <div class="section-intro reveal">
-    <p class="kicker">A INTERFACE REAL DA VECTIS</p>
-    <h2 id="interface-title">Seu código, dentro da Vectis.</h2>
-    <p class="section-intro-copy">
-      Estas são capturas do beta {ideScreens.version}, disponível para Linux
-      x86_64. Explore o editor e a detecção de ferramentas. A aba “Prévia 0.4”
-      mostra uma interface ainda em desenvolvimento. Selecione uma captura para
-      ampliar.
-    </p>
+    <p class="kicker">{t.kicker}</p>
+    <h2 id="interface-title">{t.title}</h2>
+    <p class="section-intro-copy">{t.intro}</p>
   </div>
 
-  <div class="gallery-versions" data-tabs>
-    <div
-      class="segmented-control"
-      role="tablist"
-      aria-label="Versão nas capturas"
-      hidden
-    >
-      <button
-        type="button"
-        role="tab"
-        data-tab
-        id="gallery-beta-tab"
-        aria-controls="gallery-beta"
-        aria-selected="true"
-        tabindex="0"
-      >
-        Beta {ideScreens.version}
-        <span class="version-state">Disponível para Linux</span>
-      </button>
-      <button
-        type="button"
-        role="tab"
-        data-tab
-        id="gallery-preview-tab"
-        aria-controls="gallery-preview"
-        aria-selected="false"
-        tabindex="-1"
-      >
-        Prévia 0.4
-        <span class="version-state">Em desenvolvimento</span>
-      </button>
-    </div>
-    <div
-      id="gallery-beta"
-      class="tab-panel"
-      role="tabpanel"
-      data-tab-panel
-      aria-labelledby="gallery-beta-tab"
-    >
-      <h3 class="gallery-version-title">
-        Beta {ideScreens.version} · disponível para Linux
-      </h3>
-      <IdeGallery
-        id="beta"
-        label={`Telas do beta ${ideScreens.version}`}
-        screens={ideScreens}
-      />
-    </div>
-    <div
-      id="gallery-preview"
-      class="tab-panel"
-      role="tabpanel"
-      data-tab-panel
-      aria-labelledby="gallery-preview-tab"
-    >
-      <h3 class="gallery-version-title">Prévia 0.4 · em desenvolvimento</h3>
-      <IdeGallery
-        id="preview"
-        label="Telas da prévia 0.4"
-        screens={developmentScreens}
-      />
-    </div>
+  <div id="gallery-preview" class="gallery-versions">
+    <h3 class="gallery-version-title">{t.prototypeTitle}</h3>
+    <IdeGallery id="preview" label={t.prototypeLabel} screens={prototype} />
   </div>
-  <div class="try-actions">
-    <a class="button button-primary" href={sitePath(downloadPath)}>
-      Baixar o beta {ideScreens.version} <span aria-hidden="true">→</span>
-    </a>
-    <a
-      class="button button-secondary"
-      href={sitePath("/aprender/ide/primeiro-projeto-cpp/")}
-    >
-      Criar meu primeiro projeto C++ <span aria-hidden="true">→</span>
-    </a>
+  <div id="demos" class="gallery-versions">
+    <h3 class="gallery-version-title">{t.videoTitle}</h3>
+    <DemoVideo />
+    <p class="demo-more">
+      <a class="inline-link" href={routeFor("prototype", locale).href}>
+        {t.more} <span aria-hidden="true">→</span>
+      </a>
+    </p>
   </div>
 </section>

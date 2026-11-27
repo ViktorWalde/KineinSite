@@ -2,72 +2,44 @@
 import {
   discordUrl,
   repositoryUrl,
-  sitePath,
+  routeFor,
   siteRepositoryUrl,
 } from "../../site";
+import { localeFromPath } from "../../i18n/routing";
+import { collaborateSectionsFor } from "../../i18n/collaborate-sections";
 import { proposalUrl } from "./proposals";
 import ActionLink from "../../components/ActionLink.astro";
-const ways = [
-  {
-    number: "01",
-    title: "Documentação que aproxima",
-    detail:
-      "Encontre um passo confuso, reproduza um guia ou corrija uma explicação. Mostre a versão testada e o resultado.",
-    tags: "Guias · Clareza · Reprodução",
-    action: "Quero ajudar com um guia",
-    repository: repositoryUrl,
-  },
-  {
-    number: "02",
-    title: "Testes em outros ambientes",
-    detail:
-      "Teste o beta no seu ambiente ou um fluxo combinado. Registre sistema, ferramentas, passos e comportamento observado.",
-    tags: "Linux · Relatos · Compatibilidade",
-    action: "Posso testar no meu ambiente",
-    repository: repositoryUrl,
-  },
-  {
-    number: "03",
-    title: "Exemplos para quem aprende",
-    detail:
-      "Proponha um exemplo pequeno e independente em C, C++, Rust ou Python, com instruções, saída esperada e fontes.",
-    tags: "Ensino · Exemplos · Exercícios",
-    action: "Quero compartilhar um exemplo",
-    repository: siteRepositoryUrl,
-  },
-  {
-    number: "04",
-    title: "Um site mais acessível",
-    detail:
-      "Ajude com teclado, leitura no celular, contraste, navegação e correções pontuais. Traga evidências de antes e depois.",
-    tags: "Acessibilidade · Interface · Conteúdo",
-    action: "Quero melhorar uma página",
-    repository: siteRepositoryUrl,
-  },
+const locale = localeFromPath(Astro.url.pathname, import.meta.env.BASE_URL);
+const { ways: t, rules } = collaborateSectionsFor(locale);
+// Guias e testes vão para a IDE; exemplos e páginas, para o site.
+const targets = [
+  repositoryUrl,
+  repositoryUrl,
+  siteRepositoryUrl,
+  siteRepositoryUrl,
 ];
 ---
 
 <section id="como-ajudar" class="collab-section" aria-labelledby="ways-title">
   <div class="collab-heading">
     <div>
-      <p class="kicker">02 / HÁ MAIS DE UMA FORMA DE CONTRIBUIR</p>
-      <h2 id="ways-title">Encontre uma forma de participar.</h2>
-      <p>
-        Um olhar de quem está começando, um teste em outro computador ou uma
-        explicação bem escrita também ajudam o projeto a crescer.
-      </p>
+      <p class="kicker">{t.kicker}</p>
+      <h2 id="ways-title">{t.title}</h2>
+      <p>{t.lead}</p>
     </div>
   </div>
   <div class="collab-ways">
-    {ways.map((way) => (
+    {t.items.map((way, index) => (
       <article class="collab-way card">
-        <span class="label">{way.number} / CONTRIBUIÇÃO INDEPENDENTE</span>
+        <span class="label">
+          {String(index + 1).padStart(2, "0")} / {t.label}
+        </span>
         <h3>{way.title}</h3>
         <p>{way.detail}</p>
         <p class="collab-note">{way.tags}</p>
         <a
           class="button button-secondary"
-          href={proposalUrl(way.repository, way.title)}
+          href={proposalUrl(targets[index] ?? repositoryUrl, way.title, locale)}
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -78,23 +50,19 @@ const ways = [
   </div>
   <div class="collab-contact">
     <p>
-      <strong>Tem uma ideia ou ainda está descobrindo como ajudar?</strong>
-      Converse com a comunidade no Discord ou abra uma proposta no GitHub.
-      Alinhe uma melhoria pequena com o mantenedor antes de começar.
+      <strong>{t.contactTitle}</strong>
+      {t.contact}
     </p>
-    <p class="collab-note">
-      Os convites acima abrem um rascunho de proposta no GitHub. Você revisa e
-      envia quando quiser; a tarefa começa depois do alinhamento.
-    </p>
+    <p class="collab-note">{t.contactNote}</p>
     <div class="task-source-links">
       <ActionLink href={`${repositoryUrl}/issues/new`} external>
-        Propor ajuda na IDE
+        {t.proposeIde}
       </ActionLink>
       <ActionLink href={`${siteRepositoryUrl}/issues/new`} external>
-        Propor ajuda no site
+        {t.proposeSite}
       </ActionLink>
       <ActionLink href={discordUrl} external>
-        Conversar no Discord
+        {t.discord}
       </ActionLink>
     </div>
   </div>
@@ -105,32 +73,18 @@ const ways = [
   class="collab-section collab-rule-summary section-surface"
   aria-labelledby="rules-title"
 >
-  <p class="kicker">03 / ANTES DE ENVIAR</p>
-  <h2 id="rules-title">Sua contribuição, pronta para uma boa revisão.</h2>
-  <p>
-    Para ajudar a ideia a virar uma entrega, reunimos o caminho completo: como
-    combinar a tarefa, preparar o resultado e enviar para revisão. Você encontra
-    um checklist e um modelo para preencher, sem precisar montar tudo do zero.
-  </p>
+  <p class="kicker">{rules.kicker}</p>
+  <h2 id="rules-title">{rules.title}</h2>
+  <p>{rules.lead}</p>
   <ul>
-    <li>
-      <strong>Independente:</strong> não muda a trilha principal nem cria
-      dependência para o projeto continuar.
-    </li>
-    <li>
-      <strong>Delimitada:</strong> uma tarefa por pull request, sem refatorações
-      paralelas ou novas dependências fora do escopo.
-    </li>
-    <li>
-      <strong>Comprovada:</strong> passos reproduzíveis, ambiente, comandos e
-      evidências do que funcionou.
-    </li>
-    <li>
-      <strong>Completa para revisão:</strong> documentação correspondente e
-      limitações explícitas; nenhuma publicação por conta própria.
-    </li>
+    {rules.items.map(([name, text]) => (
+      <li>
+        <strong>{name}</strong>
+        {text}
+      </li>
+    ))}
   </ul>
-  <a class="button button-primary" href={sitePath("/colabore/regras/")}>
-    Preparar minha contribuição <span aria-hidden="true">→</span>
+  <a class="button button-primary" href={routeFor("rules", locale).href}>
+    {rules.action} <span aria-hidden="true">→</span>
   </a>
 </section>

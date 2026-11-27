@@ -2,6 +2,12 @@
 import { repositories } from "./repositories";
 import { collaboratorAcknowledgements } from "../../data/collaborator-acknowledgements";
 import ActionLink from "../../components/ActionLink.astro";
+import { localeFromPath } from "../../i18n/routing";
+import { collaborateFor } from "../../i18n/collaborate";
+import { collaborateSectionsFor } from "../../i18n/collaborate-sections";
+const locale = localeFromPath(Astro.url.pathname, import.meta.env.BASE_URL);
+const names = collaborateFor(locale).repositories;
+const t = collaborateSectionsFor(locale).people;
 ---
 
 <section
@@ -12,33 +18,22 @@ import ActionLink from "../../components/ActionLink.astro";
 >
   <div class="collab-heading">
     <div>
-      <p class="kicker">04 / QUEM FAZ PARTE</p>
-      <h2 id="contributors-title">Quem ajuda deixa sua marca.</h2>
-      <p>
-        Por trás de cada melhoria há alguém que dedicou tempo para ajudar.
-        Obrigado a quem faz parte da Vectis e deste site.
-      </p>
+      <p class="kicker">{t.kicker}</p>
+      <h2 id="contributors-title">{t.title}</h2>
+      <p>{t.lead}</p>
     </div>
     <span class="contributor-seal" aria-hidden="true">
-      feito em conjunto / ∭
+      {t.seal}
     </span>
   </div>
   <p class="collab-note" data-contributors-status role="status">
-    Os perfis com commits incorporados são consultados no GitHub. Com JavaScript
-    desativado, consulte os links dos projetos abaixo.
+    {t.status}
   </p>
-  <ul
-    class="contributor-grid"
-    data-contributors-list
-    aria-label="Pessoas com contribuições registradas"
-  ></ul>
+  <ul class="contributor-grid" data-contributors-list aria-label={t.list}></ul>
   {collaboratorAcknowledgements.length > 0 && (
     <div>
-      <h3>Testes, revisões e outras ajudas que fizeram diferença.</h3>
-      <ul
-        class="contributor-grid"
-        aria-label="Agradecimentos revisados pelo mantenedor"
-      >
+      <h3>{t.thanks}</h3>
+      <ul class="contributor-grid" aria-label={t.thanksList}>
         {collaboratorAcknowledgements.map((person) => (
           <li class="contributor-card card">
             <span class="contributor-monogram" aria-hidden="true">
@@ -60,7 +55,7 @@ import ActionLink from "../../components/ActionLink.astro";
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Ver contribuição <span aria-hidden="true">↗</span>
+                {t.view} <span aria-hidden="true">↗</span>
               </a>
             </div>
           </li>
@@ -73,26 +68,19 @@ import ActionLink from "../../components/ActionLink.astro";
       +
     </span>
     <p>
-      <strong>Tem espaço para a sua assinatura.</strong>
+      <strong>{t.inviteTitle}</strong>
       <br />
-      Comece por algo que você sabe fazer. Uma explicação, um teste ou uma
-      correção pequena já são um jeito de construir junto.
+      {t.invite}
     </p>
     <a class="button button-secondary" href="#tarefas">
-      Encontrar uma tarefa <span aria-hidden="true">↑</span>
+      {t.find} <span aria-hidden="true">↑</span>
     </a>
   </div>
-  <p class="collab-note">
-    Esta lista reúne perfis com commits na branch principal da IDE ou do site;
-    não é uma classificação. Perfis automatizados conhecidos ficam de fora. O
-    GitHub pode levar algum tempo para atualizar os créditos. Testes, relatos e
-    revisões sem commit podem receber um agradecimento no site após a revisão do
-    mantenedor, com link para a contribuição pública.
-  </p>
+  <p class="collab-note">{t.note}</p>
   <div class="task-source-links">
     {repositories.map((repository) => (
       <ActionLink href={`${repository.url}/graphs/contributors`} external>
-        Créditos no GitHub: {repository.name}
+        {t.credits} {names[repository.id]}
       </ActionLink>
     ))}
   </div>

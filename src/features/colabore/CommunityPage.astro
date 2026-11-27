@@ -1,0 +1,25 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Introduction from "./Introduction.astro";
+import TaskBoard from "./TaskBoard.astro";
+import ContributionWays from "./ContributionWays.astro";
+import Contributors from "./Contributors.astro";
+import type { Locale } from "../../i18n/config";
+import { collaborateFor } from "../../i18n/collaborate";
+import "./colabore.css";
+import "./tasks.css";
+
+interface Props {
+  locale: Locale;
+}
+const t = collaborateFor(Astro.props.locale);
+---
+
+<BaseLayout current="collaborate" title={t.title} description={t.description}>
+  <div class="shell collab-page">
+    <Introduction />
+    <TaskBoard />
+    <ContributionWays />
+    <Contributors />
+  </div>
+</BaseLayout>

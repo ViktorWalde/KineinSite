@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Grava a IDE real em um display e perfil descartáveis. Não captura a sua tela.
-# Uso: bash scripts/gravar-demo.sh <executável de desenvolvimento>
-#      bash scripts/gravar-demo.sh <AppImage 0.3.5> --beta
+# Uso: bash scripts/gravar-demo.sh <executável ou AppImage do protótipo 0.4>
 set -euo pipefail
 executable="$(realpath "${1:?Informe o executável de desenvolvimento.}")"
 repo_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -9,13 +8,8 @@ duration=42
 output_name=vectis-0-4-desenvolvimento
 arguments=(--wait)
 commands='@passo=6000,build.run,terminal.open,run.start,tools.status,git.log,terminal.open'
-if [[ "${2:-}" == --beta ]]; then
-  duration=24
-  output_name=vectis-0-3-5-beta
-  arguments=()
-  commands=''
-elif [[ -n "${2:-}" ]]; then
-  echo 'O segundo argumento só pode ser --beta.' >&2; exit 1
+if [[ -n "${2:-}" ]]; then
+  echo 'Informe só o executável do protótipo.' >&2; exit 1
 fi
 for tool in Xvfb xdotool ffmpeg ffprobe cmake g++ git clangd; do
   command -v "$tool" >/dev/null || { echo "Falta: $tool" >&2; exit 1; }
@@ -71,21 +65,11 @@ ide_pid=$!
 window="$(timeout 30 xdotool search --sync --onlyvisible --class kinein | head -1)"
 xdotool windowsize "$window" 1600 1000 windowmove "$window" 0 0
 xdotool mousemove 1570 980
-if [[ "${2:-}" == --beta ]]; then sleep 5; fi
 echo "Gravando $duration segundos na IDE real."
 ffmpeg -nostdin -hide_banner -loglevel error -y -f x11grab -framerate 20 \
   -video_size 1600x1000 -i "$DISPLAY" -t "$duration" -an -c:v libx264 \
   -preset fast -crf 28 -pix_fmt yuv420p -movflags +faststart "$work/demo.mp4" &
 recorder_pid=$!
-if [[ "${2:-}" == --beta ]]; then
-  sleep 5
-  xdotool windowfocus --sync "$window" key --clearmodifiers ctrl+alt+b
-  sleep 6
-  xdotool key --clearmodifiers alt+F12
-  sleep 5
-  xdotool mousemove 1499 61 click 1
-  xdotool mousemove 1570 980
-fi
 wait "$recorder_pid"
 recorder_pid=""
 ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 "$work/demo.mp4"

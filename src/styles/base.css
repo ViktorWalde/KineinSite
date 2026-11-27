@@ -41,6 +41,13 @@
     white-space: nowrap;
   }
 
+  /* Aviso de que o link leva a uma página só em português: continua
+     legível, mas não compete com o texto do link. */
+  .lang-hint {
+    font-size: 0.85em;
+    font-weight: 400;
+  }
+
   ::selection {
     background: var(--accent);
     color: var(--accent-on);

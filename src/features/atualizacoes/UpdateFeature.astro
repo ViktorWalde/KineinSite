@@ -11,7 +11,7 @@ interface Props {
 }
 
 const { entry, variant } = Astro.props;
-const notePath = sitePath(`/atualizacoes/${entry.id}/`);
+const notePath = sitePath(`/pt/atualizacoes/${entry.id}/`);
 const headingId = `destaque-${entry.id}`;
 ---
 
@@ -21,7 +21,7 @@ const headingId = `destaque-${entry.id}`;
       {variant === "home" ? "NOVIDADE" : "MAIS RECENTE"} · VERSÃO{" "}
       {entry.data.version} ·{" "}
       <time datetime={entry.data.date.toISOString().slice(0, 10)}>
-        {formatDate(entry.data.date).toUpperCase()}
+        {formatDate(entry.data.date, "pt-BR").toUpperCase()}
       </time>
     </p>
     <h2 id={headingId}>
@@ -43,7 +43,7 @@ const headingId = `destaque-${entry.id}`;
         </a>
       )}
       {variant === "home" && (
-        <a class="inline-link" href={sitePath("/atualizacoes/")}>
+        <a class="inline-link" href={sitePath("/pt/atualizacoes/")}>
           Histórico de versões
         </a>
       )}

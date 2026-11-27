@@ -1,17 +1,21 @@
 ---
-import { cppPath } from "./cpp-path";
-import { sitePath } from "../../site";
+import { cppPathFor } from "./cpp-path";
+import { pageHref } from "../../site";
+import { localeFromPath } from "../../i18n/routing";
+import { learnCopy } from "./copy";
 import "./cpp-path.css";
+const locale = localeFromPath(Astro.url.pathname, import.meta.env.BASE_URL);
+const t = learnCopy[locale];
 ---
 
 <div class="cpp-journey-wrap">
-  <ol
-    class="cpp-journey reveal-children"
-    aria-label="Etapas do mesmo projeto em C++"
-  >
-    {cppPath.map((step, index) => (
+  <ol class="cpp-journey reveal-children" aria-label={t.journeyAria}>
+    {cppPathFor(locale).map((step, index) => (
       <li>
-        <a class="cpp-step card card-interactive" href={sitePath(step.path)}>
+        <a
+          class="cpp-step card card-interactive"
+          href={pageHref(step.path, locale)}
+        >
           <span class="cpp-step-top">
             <span class="cpp-step-number" aria-hidden="true">
               {String(index + 1).padStart(2, "0")}
@@ -23,7 +27,7 @@ import "./cpp-path.css";
           <h3>{step.title}</h3>
           <p>{step.description}</p>
           <span class="cpp-step-result">
-            <span class="visually-hidden">Resultado: </span>
+            <span class="visually-hidden">{t.result}</span>
             <code>{step.result}</code>
           </span>
         </a>

@@ -1,6 +1,5 @@
 ---
-import { repositoryUrl } from "../../site";
-const guide = `${repositoryUrl}/blob/main/DocsPublic/contribuindo`;
+import { projectStatus } from "../../data/project-status";
 ---
 
 <section
@@ -60,7 +59,7 @@ const guide = `${repositoryUrl}/blob/main/DocsPublic/contribuindo`;
     Consulte os{" "}
     <a
       class="inline-link"
-      href={`${guide}/04-os-gates-que-dizem-nao.md`}
+      href={projectStatus.gatesUrl}
       target="_blank"
       rel="noopener noreferrer"
     >
@@ -129,11 +128,6 @@ const guide = `${repositoryUrl}/blob/main/DocsPublic/contribuindo`;
       Use fontes primárias, texto autoral e links verificáveis. Cite ferramenta,
       plataforma, padrão de linguagem e data do teste quando relevantes. Não
       prometa recursos futuros como se já estivessem disponíveis.
-    </li>
-    <li>
-      O manual exibido no site é uma cópia verificada da IDE: a correção nasce
-      no repositório da IDE e chega ao site pela sincronização; não edite a
-      cópia para contornar a origem.
     </li>
     <li>
       Quando a regra da IDE exigir registro de entrega, roadmap ou contrato,

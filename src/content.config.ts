@@ -12,10 +12,32 @@ const aprender = defineCollection({
     summary: z.string().min(1),
     order: z.number().int().positive(),
     minutes: z.number().int().positive(),
-    ideVersion: z.string().regex(/^\d+\.\d+\.\d+$/),
+    ideVersion: z.string().regex(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?$/),
     platform: z.string().min(1),
     lastTested: z.coerce.date(),
     status: z.enum(["draft", "verified"]),
+    prerequisites: z.array(z.string()).default([]),
+    references: z.array(z.url()).default([]),
+  }),
+});
+
+// Traduções em inglês dos capítulos de aprender/, com os mesmos campos. Cada
+// uma declara o capítulo de origem e o SHA-256 do arquivo de origem quando foi
+// traduzida; scripts/check-translations.mjs recusa a tradução desatualizada.
+const learn = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/learn" }),
+  schema: z.object({
+    title: z.string().min(1),
+    summary: z.string().min(1),
+    order: z.number().int().positive(),
+    minutes: z.number().int().positive(),
+    ideVersion: z.string().regex(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?$/),
+    platform: z.string().min(1),
+    lastTested: z.coerce.date(),
+    status: z.enum(["draft", "verified"]),
+    source: z.string().min(1),
+    sourceSha256: z.string().regex(/^[0-9a-f]{64}$/),
+    translatedAt: z.coerce.date(),
     prerequisites: z.array(z.string()).default([]),
     references: z.array(z.url()).default([]),
   }),
@@ -35,16 +57,35 @@ const estudos = defineCollection({
   }),
 });
 
-// Uma nota por versão publicada; a mais recente vira o destaque da página
-// inicial. O nome do arquivo é a parte da URL: 0-3-5.md -> /atualizacoes/0-3-5/.
+// Traduções em inglês dos estudos, com a mesma verificação de origem.
+const studies = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/studies" }),
+  schema: z.object({
+    title: z.string().min(1),
+    summary: z.string().min(1),
+    language: z.string().min(1),
+    standard: z.string().min(1),
+    platform: z.string().min(1),
+    toolchain: z.string().min(1),
+    lastTested: z.coerce.date(),
+    status: z.enum(["draft", "verified"]),
+    source: z.string().min(1),
+    sourceSha256: z.string().regex(/^[0-9a-f]{64}$/),
+    translatedAt: z.coerce.date(),
+  }),
+});
+
+// Uma nota por versão ou build publicado; a mais recente vira o destaque da
+// página inicial. O nome do arquivo é a parte da URL:
+// 0-4-1-dev.md -> /atualizacoes/0-4-1-dev/.
 const atualizacoes = defineCollection({
   loader: glob({ pattern: "*.md", base: "./src/content/atualizacoes" }),
   schema: z.object({
-    version: z.string().regex(/^\d+\.\d+\.\d+$/),
-    tag: z.string().regex(/^v\d+\.\d+\.\d+$/),
+    version: z.string().regex(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?$/),
+    tag: z.string().regex(/^(?:v\d+\.\d+\.\d+|prototype-[0-9A-Za-z.-]+)$/),
     title: z.string().min(1),
     date: z.coerce.date(),
-    channel: z.enum(["beta", "estável"]),
+    channel: z.enum(["protótipo", "beta", "estável"]),
     summary: z.string().min(1),
     highlights: z
       .array(z.object({ title: z.string().min(1), text: z.string().min(1) }))
@@ -54,19 +95,10 @@ const atualizacoes = defineCollection({
   }),
 });
 
-// Cópia fiel do manual da IDE na tag da versão pública. O corpo não se
-// edita aqui: vem de scripts/sincronizar-manual.mjs, e
-// scripts/check-manual.mjs confere o sha256 no build.
-const manual = defineCollection({
-  loader: glob({ pattern: "*.md", base: "./src/content/manual" }),
-  schema: z.object({
-    version: z.string().regex(/^\d+\.\d+\.\d+$/),
-    tag: z.string().regex(/^v\d+\.\d+\.\d+$/),
-    commit: z.string().regex(/^[0-9a-f]{40}$/),
-    source: z.string().min(1),
-    sha256: z.string().regex(/^[0-9a-f]{64}$/),
-    syncedAt: z.coerce.date(),
-  }),
-});
-
-export const collections = { aprender, estudos, atualizacoes, manual };
+export const collections = {
+  aprender,
+  learn,
+  estudos,
+  studies,
+  atualizacoes,
+};

@@ -1,0 +1,21 @@
+---
+import { getCollection, type CollectionEntry } from "astro:content";
+import StudyPage from "../../../features/estudos/StudyPage.astro";
+
+export async function getStaticPaths() {
+  const entries = await getCollection(
+    "estudos",
+    ({ data }) => data.status === "verified",
+  );
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<"estudos">;
+}
+---
+
+<StudyPage entry={Astro.props.entry} locale="pt-BR" />

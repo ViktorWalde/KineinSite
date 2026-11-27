@@ -1,5 +1,5 @@
 ---
-import { sitePath } from "../../site";
+import { routeFor } from "../../site";
 import CopyButton from "../../components/CopyButton.astro";
 ---
 
@@ -147,8 +147,9 @@ Ferramentas de IA usadas, se houver, e o que foi revisado e testado: ...
       referência pública à ajuda prestada.
     </li>
     <li>
-      Contribuições à IDE seguem a licença dupla MIT/Apache-2.0 indicada no
-      repositório. Para o site e seus recursos visuais, confira os termos
+      Contribuições à IDE seguem a licença AGPL-3.0-only e as regras de
+      contribuição (DCO) indicadas no repositório; a documentação própria da IDE
+      usa CC BY-SA 4.0. Para o site e seus recursos visuais, confira os termos
       próprios; publicar uma imagem no GitHub não concede permissão para
       reutilizar material de terceiros.
     </li>
@@ -177,7 +178,10 @@ Ferramentas de IA usadas, se houver, e o que foi revisado e testado: ...
       projeto.
     </li>
   </ul>
-  <a class="button button-primary" href={sitePath("/colabore/#tarefas")}>
+  <a
+    class="button button-primary"
+    href={`${routeFor("collaborate", "pt-BR").href}#tarefas`}
+  >
     Escolher uma tarefa <span aria-hidden="true">→</span>
   </a>
 </section>

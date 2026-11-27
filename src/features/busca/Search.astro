@@ -8,6 +8,8 @@ interface Props {
 }
 const { locale } = Astro.props;
 const messages = uiFor(locale);
+const docs = resolveRoute("docs", locale, import.meta.env.BASE_URL);
+const guide = resolveRoute("guide", locale, import.meta.env.BASE_URL);
 const text = messages.search;
 ---
 
@@ -59,12 +61,18 @@ const text = messages.search;
     ></ol>
   </div>
   <div class="search-footer">
-    <a href={resolveRoute("docs", locale, import.meta.env.BASE_URL).href}>
-      {messages.nav.docs}
-    </a>
-    <a href={resolveRoute("manual", locale, import.meta.env.BASE_URL).href}>
-      {messages.nav.manual}
-    </a>
+    {[
+      { route: docs, label: messages.nav.docs },
+      { route: guide, label: messages.nav.guide },
+    ].map(({ route, label }) => (
+      <a
+        href={route.href}
+        hreflang={route.isFallback ? route.locale : undefined}
+      >
+        {label}
+        {route.isFallback && ` (${messages.hud.fallback})`}
+      </a>
+    ))}
     <small>{text.shortcut}</small>
   </div>
 </dialog>

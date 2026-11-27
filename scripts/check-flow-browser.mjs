@@ -145,7 +145,7 @@ try {
       );
       assert.ok(
         await evaluate(
-          "(()=>{const field=document.querySelector('.flow-field-intro'),lines=field.querySelector('svg'),box=lines.getBoundingClientRect(),nav=document.querySelector('.journey').getBoundingClientRect(),copy=document.querySelector('#estado .section-intro').getBoundingClientRect();return field.getBoundingClientRect().height===0 && box.top+box.height*.25>=nav.bottom-1 && box.top+box.height*.85<=copy.top+1})()",
+          "(()=>{const field=document.querySelector('.flow-field-intro'),lines=field.querySelector('svg'),box=lines.getBoundingClientRect(),nav=document.querySelector('.journey').getBoundingClientRect(),copy=document.querySelector('#interface .section-intro').getBoundingClientRect();return field.getBoundingClientRect().height===0 && box.top+box.height*.25>=nav.bottom-1 && box.top+box.height*.85<=copy.top+1})()",
         ),
         `Fluxo deve ficar no intervalo entre atalhos e texto: ${width}/${size}`,
       );
@@ -185,10 +185,10 @@ try {
 
   await motion(false);
   await evaluate(
-    "document.querySelector('#gallery-preview-tab').scrollIntoView({behavior:'instant',block:'center'})",
+    "document.querySelector('#preview-tab-editor').scrollIntoView({behavior:'instant',block:'center'})",
   );
   const hover = await evaluate(
-    "(()=>{const box=document.querySelector('#gallery-preview-tab').getBoundingClientRect();return{x:box.left+box.width/2,y:box.top+box.height/2}})()",
+    "(()=>{const box=document.querySelector('#preview-tab-editor').getBoundingClientRect();return{x:box.left+box.width/2,y:box.top+box.height/2}})()",
   );
   await send("Input.dispatchMouseEvent", {
     type: "mouseMoved",
@@ -244,10 +244,10 @@ try {
   );
   await waitFor("!document.querySelector('.vector-feedback')");
   await evaluate(
-    "document.querySelector('#gallery-preview-tab').scrollIntoView({behavior:'instant',block:'center'});document.querySelector('#gallery-preview-tab').focus()",
+    "document.querySelector('#preview-tab-editor').scrollIntoView({behavior:'instant',block:'center'});document.querySelector('#preview-tab-editor').focus()",
   );
   await evaluate(
-    "window.__buttonBox=document.querySelector('#gallery-preview-tab').getBoundingClientRect().toJSON()",
+    "window.__buttonBox=document.querySelector('#preview-tab-editor').getBoundingClientRect().toJSON()",
   );
   await send("Input.dispatchKeyEvent", {
     type: "keyDown",
@@ -267,13 +267,13 @@ try {
   await waitFor("Boolean(document.querySelector('.vector-feedback'))");
   assert.ok(
     await evaluate(
-      "document.querySelector('#gallery-preview-tab').getAttribute('aria-selected')==='true' && document.activeElement.id==='gallery-preview-tab'",
+      "document.querySelector('#preview-tab-editor').getAttribute('aria-selected')==='true' && document.activeElement.id==='preview-tab-editor'",
     ),
     "Teclado e seleção devem funcionar normalmente",
   );
   assert.ok(
     await evaluate(
-      "(()=>{const svg=document.querySelector('.vector-feedback'),arrows=[...svg.querySelectorAll('.repulsion-vector')],box=document.querySelector('#gallery-preview-tab').getBoundingClientRect();return svg.getAttribute('aria-hidden')==='true' && getComputedStyle(svg).pointerEvents==='none' && arrows.length===8 && arrows.every(arrow=>arrow.getAnimations()[0].effect.getTiming().duration<=800) && Math.abs(Number(svg.dataset.originX)-(box.left+box.width/2))<1 && Math.abs(box.width-window.__buttonBox.width)<1 && Math.abs(box.height-window.__buttonBox.height)<1})()",
+      "(()=>{const svg=document.querySelector('.vector-feedback'),arrows=[...svg.querySelectorAll('.repulsion-vector')],box=document.querySelector('#preview-tab-editor').getBoundingClientRect();return svg.getAttribute('aria-hidden')==='true' && getComputedStyle(svg).pointerEvents==='none' && arrows.length===8 && arrows.every(arrow=>arrow.getAnimations()[0].effect.getTiming().duration<=800) && Math.abs(Number(svg.dataset.originX)-(box.left+box.width/2))<1 && Math.abs(box.width-window.__buttonBox.width)<1 && Math.abs(box.height-window.__buttonBox.height)<1})()",
     ),
   );
   await delay(120);
@@ -283,7 +283,7 @@ try {
   );
   await waitFor("!document.querySelector('.vector-feedback')");
   await evaluate(
-    "document.querySelector('#gallery-preview-tab').click();document.querySelector('#gallery-preview-tab').click();document.querySelector('#gallery-preview-tab').click()",
+    "document.querySelector('#preview-tab-editor').click();document.querySelector('#preview-tab-editor').click();document.querySelector('#preview-tab-editor').click()",
   );
   assert.equal(
     await evaluate("document.querySelectorAll('.vector-feedback').length"),
@@ -296,27 +296,27 @@ try {
       "!document.querySelector('.vector-feedback') && [...document.querySelectorAll('.flow-lines')].every(field=>field.animationsPaused())",
     ),
   );
-  await evaluate("document.querySelector('#gallery-beta-tab').click()");
+  await evaluate("document.querySelector('#preview-tab-ambiente').click()");
   assert.ok(
     await evaluate(
-      "!document.querySelector('.vector-feedback') && document.querySelector('#gallery-beta-tab').getAttribute('aria-selected')==='true'",
+      "!document.querySelector('.vector-feedback') && document.querySelector('#preview-tab-ambiente').getAttribute('aria-selected')==='true'",
     ),
   );
   await motion(false);
   await evaluate(
     "document.querySelector('.hero-actions .button-quiet').scrollIntoView({behavior:'instant',block:'center'});document.querySelector('.hero-actions .button-quiet').click()",
   );
-  await waitFor("location.hash==='#interface'");
+  await waitFor("location.hash==='#status'");
   assert.ok(
     await evaluate("Boolean(document.querySelector('.vector-feedback'))"),
     "O efeito não pode impedir a navegação por âncora",
   );
   // O efeito acompanha o clique sem impedir o link nem a transição nativa.
   await evaluate(
-    "[...document.querySelectorAll('a.button')].find(link=>new URL(link.href).pathname.endsWith('/colabore/')).click()",
+    "[...document.querySelectorAll('a.button')].find(link=>new URL(link.href).pathname.endsWith('/community/')).click()",
   );
   await waitFor(
-    "location.pathname.endsWith('/colabore/') && document.documentElement.dataset.enhanced==='true' && document.readyState==='complete'",
+    "location.pathname.endsWith('/community/') && document.documentElement.dataset.enhanced==='true' && document.readyState==='complete'",
   );
   assert.equal(
     await evaluate(
@@ -333,7 +333,7 @@ try {
   await send("Emulation.setScriptExecutionDisabled", { value: true });
   await send("Page.navigate", { url: browser.base });
   await waitFor(
-    "location.pathname.endsWith('/KineinSite/') && document.readyState==='complete' && Boolean(document.querySelector('.flow-lines'))",
+    `location.pathname===${JSON.stringify(new globalThis.URL(browser.base).pathname)} && document.readyState==='complete' && Boolean(document.querySelector('.flow-lines'))`,
   );
   await send("Emulation.setEmulatedMedia", {
     features: [{ name: "prefers-reduced-motion", value: "no-preference" }],
@@ -341,7 +341,7 @@ try {
   await delay(100);
   assert.ok(
     await evaluate(
-      "document.querySelectorAll('.flow-lines').length===8 && document.querySelectorAll('[data-flow-running]').length===0 && [...document.querySelectorAll('.flow-track')].every(path=>getComputedStyle(path).stroke!=='none') && [...document.querySelectorAll('.flow-pulse')].every(vector=>getComputedStyle(vector).opacity==='0')",
+      "document.querySelectorAll('.flow-lines').length===5 && document.querySelectorAll('.home-topic').length===5 && document.querySelectorAll('[data-flow-running]').length===0 && [...document.querySelectorAll('.flow-track')].every(path=>getComputedStyle(path).stroke!=='none') && [...document.querySelectorAll('.flow-pulse')].every(vector=>getComputedStyle(vector).opacity==='0')",
     ),
     "O fundo deve permanecer legível e estático sem JavaScript",
   );

@@ -1,6 +1,5 @@
 ---
-import { sitePath } from "../../site";
-import type { Guide } from "./guides";
+import { guideHref, type Guide } from "./guides";
 import "./guide-list.css";
 
 interface Props {
@@ -13,10 +12,7 @@ const { guides } = Astro.props;
 <ol class="learn-list reveal-children">
   {guides.map((guide) => (
     <li>
-      <a
-        class="learn-card card card-interactive"
-        href={sitePath(`/aprender/${guide.id}/`)}
-      >
+      <a class="learn-card card card-interactive" href={guideHref(guide)}>
         <span class="learn-text">
           <strong>{guide.data.title}</strong>
           <span>{guide.data.summary}</span>

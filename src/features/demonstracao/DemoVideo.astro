@@ -1,17 +1,23 @@
 ---
 import { getImage } from "astro:assets";
 import posterSource from "../../../assets/ide/desenvolvimento/demo.png";
-import betaPosterSource from "../../../assets/ide/demo-beta.png";
 import { sitePath } from "../../site";
+import { localeFromPath } from "../../i18n/routing";
+import { uiFor } from "../../i18n/ui";
 import "./demonstracao.css";
-interface Props {
-  beta?: boolean;
-}
-const { beta = false } = Astro.props;
-const name = beta ? "vectis-0-3-5-beta" : "vectis-0-4-desenvolvimento";
-const label = beta ? "beta 0.3.5" : "0.4 em desenvolvimento";
+const locale = localeFromPath(Astro.url.pathname, import.meta.env.BASE_URL);
+const t = uiFor(locale).demo;
+const english = locale === "en-US";
+const name = "vectis-0-4-desenvolvimento";
+const label = english ? "0.4 prototype" : "protótipo 0.4";
+const subject = english
+  ? "editor, build and run of a C++ program"
+  : "editor, compilação e execução de C++";
+const caption = english
+  ? "Prototype 0.4 · new interface"
+  : "Protótipo 0.4 · nova interface";
 const poster = await getImage({
-  src: beta ? betaPosterSource : posterSource,
+  src: posterSource,
   width: 1600,
   format: "webp",
   quality: 82,
@@ -28,27 +34,29 @@ const poster = await getImage({
     poster={poster.src}
     width="1600"
     height="1000"
-    aria-label={`Kinein Vectis ${label}: editor, compilação e execução de C++`}
+    aria-label={`Kinein Vectis ${label}: ${subject}`}
   >
     <source src={sitePath(`/videos/${name}.mp4`)} type="video/mp4" />
     <p>
-      <a href={sitePath(`/videos/${name}.mp4`)}>
-        Assistir à demonstração em MP4
-      </a>
+      <a href={sitePath(`/videos/${name}.mp4`)}>{t.watch}</a>
     </p>
   </video>
   <figcaption>
-    <span>
-      {beta
-        ? "Beta 0.3.5 · disponível para Linux"
-        : "Prévia 0.4 · nova interface"}
-    </span>
+    <span>{caption}</span>
     <div class="demo-controls">
-      <button type="button" class="demo-control" data-demo-toggle hidden>
-        Reproduzir
+      <button
+        type="button"
+        class="demo-control"
+        data-demo-toggle
+        data-label-play={t.play}
+        data-label-pause={t.pause}
+        data-label-subject={t.subject}
+        hidden
+      >
+        {t.play}
       </button>
       <button type="button" class="demo-control" data-demo-fullscreen hidden>
-        Tela cheia <span aria-hidden="true">⤢</span>
+        {t.fullscreen} <span aria-hidden="true">⤢</span>
       </button>
     </div>
   </figcaption>

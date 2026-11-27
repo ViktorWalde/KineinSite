@@ -26,7 +26,7 @@ async function viewport(width) {
 }
 try {
   await media();
-  await navigate("manual/");
+  await navigate("pt/documentacao/");
   for (const textSize of ["", "200%"]) {
     await evaluate(
       `document.documentElement.style.fontSize=${JSON.stringify(textSize)}`,
@@ -52,6 +52,21 @@ try {
     }
   }
   await evaluate("document.documentElement.style.fontSize=''");
+  // Composição da H2: a partir de 1280 px a HUD cabe em uma linha nos dois
+  // idiomas, com busca, seletor de idioma, aparência e download.
+  for (const route of ["", "pt/"]) {
+    await navigate(route);
+    for (const width of [1280, 1440, 1920]) {
+      await viewport(width);
+      assert.ok(
+        await evaluate(
+          "(()=>{const nav=document.querySelector('.desktop-links').getBoundingClientRect();const tools=document.querySelector('.header-tools').getBoundingClientRect();return tools.top<nav.bottom && document.querySelector('.language-switch').getBoundingClientRect().height>=44})()",
+        ),
+        `HUD em uma linha: /${route} ${width}`,
+      );
+    }
+  }
+  await navigate("pt/documentacao/");
   await viewport(1440);
   await evaluate("document.querySelector('.appearance').open=true");
   assert.equal(
@@ -158,13 +173,16 @@ try {
     await evaluate(
       "document.querySelector('.hero-actions .button-quiet').hash",
     ),
-    "#interface",
+    "#status",
   );
+  // Inglês na raiz; as duas versões da home se anunciam mutuamente e o
+  // seletor de idioma leva ao português sem JavaScript. O build local na
+  // base "/" não tem site configurado e, por isso, não publica alternates.
   assert.ok(
     await evaluate(
-      "document.documentElement.lang==='pt-BR' && !document.querySelector('link[hreflang=\"en-US\"]') && ![...document.querySelectorAll('a')].some(a=>a.pathname.startsWith('/KineinSite/en/'))",
+      `(()=>{const root=${JSON.stringify(new globalThis.URL(browser.base).pathname)};return document.documentElement.lang==='en-US' && [...document.querySelectorAll('link[rel=alternate][hreflang]')].map(l=>l.hreflang+' '+new URL(l.href).pathname).sort().join('|')===(root==='/'?'':\`en-US \${root}|pt-BR \${root}pt/\`) && new URL(document.querySelector('.language-switch').href).pathname===root+'pt/' && ![...document.querySelectorAll('a')].some(a=>a.pathname.startsWith(root+'en/'));})()`,
     ),
-    "Nenhuma tradução inexistente anunciada",
+    "Traduções anunciadas somente onde existem",
   );
   for (const theme of ["dark", "light", "warm"]) {
     await evaluate(

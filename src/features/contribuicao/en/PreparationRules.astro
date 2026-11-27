@@ -1,0 +1,212 @@
+---
+import {
+  ideContributionUrl,
+  repositoryUrl,
+  siteRepositoryUrl,
+} from "../../../site";
+---
+
+<section id="escopo" class="contribution-section" aria-labelledby="scope-title">
+  <p class="kicker">01 / WHAT FITS A CONTRIBUTION</p>
+  <h2 id="scope-title">
+    A task with a beginning, an end and value of its own.
+  </h2>
+  <ul>
+    <li>
+      <strong>Prefer flagged opportunities:</strong> choose an issue labeled{" "}
+      <code>help wanted</code>, <code>good first issue</code> or{" "}
+      <code>colabore</code>. An item on the roadmap is not, by itself, an
+      invitation to implement it.
+    </li>
+    <li>
+      <strong>Good examples:</strong> fixing a reproduced guide, writing a
+      standalone example, testing an agreed workflow in another environment,
+      improving a page's accessibility or fixing a specific bug with a
+      reproduction.
+    </li>
+    <li>
+      <strong>Describe the boundaries:</strong> state the result, the files or
+      modules involved, the acceptance criteria and what is outside the task. If
+      it depends on a decision, API or feature that isn't ready yet, flag it
+      before you start.
+    </li>
+    <li>
+      <strong>Protect the main track:</strong> don't take on changes to
+      architecture, protocol, version, release, distribution, structural
+      dependencies or broad reorganization without an explicitly approved scope.
+    </li>
+    <li>
+      <strong>If the task grows:</strong> record the new problem in the issue
+      and propose a split. Don't quietly add work to the PR or turn your help
+      into a prerequisite for the next delivery.
+    </li>
+    <li>
+      <strong>Availability is voluntary:</strong> there is no assumed deadline.
+      If you need to stop, leave a summary of the current state and say so in
+      the issue so the task can be picked up again.
+    </li>
+  </ul>
+</section>
+
+<section
+  id="alinhamento"
+  class="contribution-section"
+  aria-labelledby="alignment-title"
+>
+  <p class="kicker">02 / BEFORE THE CODE</p>
+  <h2 id="alignment-title">Agree on what you will deliver in the issue.</h2>
+  <ol>
+    <li>
+      Read the whole issue, the comments, the linked PRs and the documentation
+      for that area. Check whether someone is already working on it.
+    </li>
+    <li>
+      Comment with your intent, the approach, the likely files, the environment
+      you have and how you plan to verify the result. Mention any requirement or
+      hardware you don't have.
+    </li>
+    <li>
+      Wait for the maintainer to confirm the scope and the assignment. A comment
+      saying you are interested doesn't reserve the task automatically.
+    </li>
+    <li>
+      For a new proposal, open an issue in the matching repository with the
+      problem, a reproduction, the expected behavior, a small scope and
+      acceptance criteria. Agree on the proposal before implementing it.
+    </li>
+    <li>
+      Keep decisions and technical questions in the issue or the PR. If you talk
+      on Discord, record the agreement on GitHub so the review has the context.
+    </li>
+  </ol>
+  <p>
+    A good agreement: “I want to reproduce guide X on version Y, fix only steps
+    A and B and attach commands and screenshots. I won't change the IDE or the
+    publishing workflow.”
+  </p>
+</section>
+
+<section
+  id="ambiente"
+  class="contribution-section"
+  aria-labelledby="environment-title"
+>
+  <p class="kicker">03 / WORK IN YOUR OWN ENVIRONMENT</p>
+  <h2 id="environment-title">
+    The right repository, your own fork and one branch per task.
+  </h2>
+  <ul>
+    <li>
+      <strong>IDE:</strong> code, IDE documentation and tests go to{" "}
+      <a
+        class="inline-link"
+        href={repositoryUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        KineinVectis ↗
+      </a>
+      . Follow the IDE's{" "}
+      <a
+        class="inline-link"
+        href={ideContributionUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        CONTRIBUTING ↗
+      </a>
+      , the public reading order and the environment guide for the current
+      version.
+    </li>
+    <li>
+      <strong>Site:</strong> pages, accessibility, original content and
+      navigation go to{" "}
+      <a
+        class="inline-link"
+        href={siteRepositoryUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        KineinSite ↗
+      </a>
+      . Use Node.js 24, the existing <code>package-lock.json</code>,{" "}
+      <code>npm ci</code> and <code>npm run dev</code>.
+    </li>
+    <li>
+      Fork the project, update your base from the project's <code>main</code>{" "}
+      and create a descriptive branch for the issue. Make your commits and push
+      the branch to your own fork.
+    </li>
+    <li>
+      Record the system, architecture, IDE version or source commit and the
+      tools you used. Don't assume that what works in your environment has
+      already been validated in the others.
+    </li>
+    <li>
+      Use test projects and made-up data. Don't change the maintainer's machine,
+      configuration, firmware, files or credentials. Tests with hardware require
+      your own equipment or explicit permission from its owner.
+    </li>
+  </ul>
+</section>
+
+<section
+  id="implementacao"
+  class="contribution-section"
+  aria-labelledby="implementation-title"
+>
+  <p class="kicker">04 / DURING THE CHANGE</p>
+  <h2 id="implementation-title">
+    A small diff that follows the project's rules.
+  </h2>
+  <ul>
+    <li>
+      Make one coherent change per PR. Don't mix a fix with general
+      reformatting, renames, dependency updates or refactors unrelated to the
+      issue.
+    </li>
+    <li>
+      Reuse the existing components, tokens and patterns. Don't add a library,
+      service, sign-up, telemetry or automatic installation without agreeing on
+      it first.
+    </li>
+    <li>
+      In the IDE, identifiers are in English; the current documentation is in
+      Portuguese, and comments follow the style of the file. Respect the
+      separation between contract, core, C++ bridge, controller and view and the
+      documented architecture limits.
+    </li>
+    <li>
+      On the site, use <code>sitePath()</code> for internal links, the theme
+      tokens and the shared components. Preserve the keyboard, mobile reading,
+      reduced motion and the “available”, “in development” and “planned” states.
+    </li>
+    <li>
+      Don't turn off tests, gates, warnings or security checks to make the
+      delivery pass. An exception requires a diagnosis, a justification and an
+      explicit review.
+    </li>
+    <li>
+      Don't send secrets, third-party data, personal test profiles, local
+      folders, builds or logs without reviewing them. Use only public content
+      and material you have the right to contribute.
+    </li>
+    <li>
+      If you use AI, review every change and run the checks yourself. You are
+      still responsible for the content and must be able to explain the code and
+      the evidence. Don't send an agent's output without reviewing it.
+    </li>
+  </ul>
+  <p>
+    Full IDE conventions:{" "}
+    <a
+      class="inline-link"
+      href={ideContributionUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      code, tests, commits and documentation ↗
+    </a>
+    .
+  </p>
+</section>

@@ -1,0 +1,231 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import DocsSidebar from "../../features/documentacao/DocsSidebar.astro";
+import LanguageTracks from "../../features/documentacao/LanguageTracks.astro";
+import LearningPaths from "../../features/documentacao/LearningPaths.astro";
+import CppJourney from "../../features/aprender/CppJourney.astro";
+import {
+  getGuides,
+  guideHref,
+  guideKey,
+  sectionOf,
+} from "../../features/aprender/guides";
+import SiteProjectLink from "../../features/documentacao/SiteProjectLink.astro";
+import "../../features/documentacao/documentacao.css";
+import { referencesFor } from "../../data/references";
+import { discordUrl, repositoryUrl, routeFor } from "../../site";
+import { prototypeDownload as prototype } from "../../data/prototype";
+
+const ideGuides = (await getGuides("en-US")).filter(
+  (guide) => sectionOf(guide) === "ide",
+);
+const firstGuide = ideGuides[0];
+// After installing, the natural next step is the IDE window.
+const screenGuide = ideGuides.find(
+  (guide) => guideKey(guide) === "ide/conhecer-a-tela",
+);
+const references = referencesFor("en-US");
+const prototypePage = routeFor("prototype", "en-US").href;
+---
+
+<BaseLayout
+  current="docs"
+  title="Documentation"
+  description="Learn to use Kinein Vectis: install the 0.4 prototype, keep working on your C++, Rust or Python projects and understand what it shows while the core is rewritten in C++23."
+>
+  <div class="docs-shell shell">
+    <DocsSidebar
+      title="Documentation"
+      label="Documentation sections"
+      links={[
+        { href: "#comece", text: "Start here" },
+        { href: "#guias", text: "Learn with Vectis" },
+        { href: "#linguagens", text: "Choose a language" },
+        { href: "#referencias", text: "Go further" },
+        { href: "#trilhas", text: "After the basics" },
+        { href: "#ajuda", text: "Community and help" },
+        { href: "#site", text: "About this site" },
+      ]}
+      note="Public content, no account needed to read."
+    />
+
+    <div class="docs-main">
+      <header class="docs-intro enter">
+        <p class="kicker">GUIDES, EXERCISES AND REFERENCE</p>
+        <h1>Kinein Vectis documentation</h1>
+        <p class="docs-intro-copy">
+          Find what you need to start and keep working on your projects in
+          Vectis. The guides walk you through each step; the exercises help you
+          understand the code.
+        </p>
+        <div class="docs-status">
+          <span aria-hidden="true">●</span> Available to download: prototype{" "}
+          {prototype.version} for {prototype.platform}.
+        </div>
+        <p class="docs-release-note">
+          The core is being rewritten in C++23 and has no editor yet. The
+          installation and first project guides were reproduced on the{" "}
+          <a class="inline-link" href={prototypePage}>
+            0.4 prototype
+          </a>
+          , a build of the interface on the old Rust core, which is not the
+          current state of the IDE.
+        </p>
+      </header>
+
+      <section
+        id="comece"
+        class="docs-section section-surface"
+        aria-labelledby="comece-title"
+      >
+        <div class="docs-heading">
+          <span class="label">01 / GET STARTED</span>
+          <h2 id="comece-title">Start using it or find an answer.</h2>
+        </div>
+        <div class="docs-card-grid docs-card-grid-3 auto-grid">
+          {firstGuide && (
+            <a
+              class="docs-card card card-interactive"
+              href={guideHref(firstGuide)}
+            >
+              <span class="label">FIRST TIME IN VECTIS</span>
+              <h3>{firstGuide.data.title}</h3>
+              <p>{firstGuide.data.summary}</p>
+            </a>
+          )}
+          {screenGuide && (
+            <a
+              class="docs-card card card-interactive"
+              href={guideHref(screenGuide)}
+            >
+              <span class="label">AFTER INSTALLING</span>
+              <h3>{screenGuide.data.title}</h3>
+              <p>{screenGuide.data.summary}</p>
+            </a>
+          )}
+          <a class="docs-card card card-interactive" href={prototypePage}>
+            <span class="label">WHAT THE PROTOTYPE IS</span>
+            <h3>Meet the 0.4 prototype</h3>
+            <p>
+              What it shows, why it is not the current IDE and where the
+              interface is heading.
+            </p>
+          </a>
+        </div>
+      </section>
+
+      <section
+        id="guias"
+        class="docs-section section-surface"
+        aria-labelledby="guias-title"
+      >
+        <div class="docs-heading">
+          <span class="label">02 / LEARN</span>
+          <h2 id="guias-title">Keep working on a C++ project.</h2>
+        </div>
+        <p>
+          Create <code>ola-kinein</code> and stay in the same project: from the
+          first message to a temperature calculation and a list of readings.
+          Each step has a result to check and exercises to practice.
+        </p>
+        <CppJourney />
+        <p>
+          Prefer another language? The Rust and Python paths are just below. To
+          get to know the panels, search and Git, see the{" "}
+          <a
+            class="inline-link"
+            href={`${routeFor("guide", "en-US").href}#guia-title`}
+          >
+            IDE usage guides
+          </a>
+          .
+        </p>
+        <p>
+          Studies and chapters state the environment and version they were
+          tested on.
+        </p>
+      </section>
+
+      <LanguageTracks />
+
+      <section
+        id="referencias"
+        class="docs-section section-surface"
+        aria-labelledby="referencias-title"
+      >
+        <div class="docs-heading">
+          <span class="label">04 / GO FURTHER</span>
+          <h2 id="referencias-title">Continue with the language sources.</h2>
+        </div>
+        <p>
+          Already ran the examples? These references explain each language in
+          more detail. Each link says what the material is and who maintains it.
+        </p>
+        <ul class="reference-list reveal-children">
+          {references.map((reference) => (
+            <li>
+              <a
+                class="reference-link"
+                href={reference.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span>
+                  <strong>{reference.title}</strong>
+                  <small>{reference.label}</small>
+                </span>
+                <span>{reference.detail}</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <LearningPaths />
+
+      <section
+        id="ajuda"
+        class="docs-section section-surface"
+        aria-labelledby="ajuda-title"
+      >
+        <div class="docs-heading">
+          <span class="label">06 / TAKE PART</span>
+          <h2 id="ajuda-title">A question, a problem or a suggestion?</h2>
+        </div>
+        <p>
+          Start with the guides and the prototype note. The official Discord
+          welcomes questions, bug reports and suggestions about the IDE's next
+          workflows.
+        </p>
+        <div class="help-panel card reveal">
+          <div>
+            <strong>A useful report includes</strong>
+            <p>
+              IDE version, system, steps to reproduce, expected result and
+              observed result. Remove tokens, private paths and personal data
+              from logs or screenshots.
+            </p>
+          </div>
+          <a
+            class="button button-secondary"
+            href={discordUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Join the Discord <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <p class="docs-note">
+          Also check the{" "}
+          <a href={repositoryUrl} target="_blank" rel="noopener noreferrer">
+            project code
+          </a>{" "}
+          and the prototype note before reporting a problem.
+        </p>
+      </section>
+
+      <SiteProjectLink />
+    </div>
+  </div>
+</BaseLayout>

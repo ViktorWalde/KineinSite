@@ -2,6 +2,8 @@
 import { getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import { formatDate } from "../../site";
+import { localeFromPath } from "../../i18n/routing";
+import { uiFor } from "../../i18n/ui";
 import ImageViewer from "../imagens/ImageViewer.astro";
 import "./ide-preview.css";
 
@@ -35,6 +37,10 @@ const shots = await Promise.all(
   })),
 );
 const capturedAt = new Date(`${screens.capturedAt}T00:00:00Z`);
+const locale = localeFromPath(Astro.url.pathname, import.meta.env.BASE_URL);
+const viewer = uiFor(locale).viewer;
+const about =
+  locale === "en-US" ? "About these screenshots" : "Sobre estas capturas";
 ---
 
 <div class="ide-preview-frame" data-image-viewer data-tabs>
@@ -70,7 +76,7 @@ const capturedAt = new Date(`${screens.capturedAt}T00:00:00Z`);
         class="ide-image-open"
         href={shot.optimized.src}
         data-image-open
-        aria-label={`Ampliar captura: ${shot.title}`}
+        aria-label={`${viewer.open}: ${shot.title}`}
         aria-haspopup="dialog"
       >
         <img
@@ -84,17 +90,20 @@ const capturedAt = new Date(`${screens.capturedAt}T00:00:00Z`);
           decoding="async"
         />
         <span class="ide-image-hint">
-          Ampliar captura <span aria-hidden="true">⤢</span>
+          {viewer.open} <span aria-hidden="true">⤢</span>
         </span>
       </a>
       <figcaption>{shot.caption} </figcaption>
     </figure>
   ))}
   <details class="ide-capture-origin">
-    <summary>Sobre estas capturas</summary>
+    <summary>{about}</summary>
     <p>
       Kinein Vectis {screens.version} · {screens.environment} ·{" "}
-      <time datetime={screens.capturedAt}>{formatDate(capturedAt)}</time>.
+      <time datetime={screens.capturedAt}>
+        {formatDate(capturedAt, locale)}
+      </time>
+      .
     </p>
   </details>
   <ImageViewer id={id} />

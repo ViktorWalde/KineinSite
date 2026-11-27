@@ -1,38 +1,83 @@
-export const references = [
+import type { Locale } from "../i18n/config";
+
+// Fontes externas da documentação; o rótulo e a nota seguem o idioma.
+const entries = [
   {
     title: "C",
-    label: "Comitê de padronização WG14",
     href: "https://www.open-std.org/jtc1/sc22/wg14/",
-    detail: "Padrão e documentos do comitê; não é um tutorial de início.",
+    "pt-BR": [
+      "Comitê de padronização WG14",
+      "Padrão e documentos do comitê; não é um tutorial de início.",
+    ],
+    "en-US": [
+      "WG14 standards committee",
+      "The standard and committee documents; not a beginner tutorial.",
+    ],
   },
   {
     title: "C++",
-    label: "Portal ISO C++",
     href: "https://isocpp.org/std/the-standard",
-    detail: "Informações sobre o padrão e seus documentos.",
+    "pt-BR": [
+      "Portal ISO C++",
+      "Informações sobre o padrão e seus documentos.",
+    ],
+    "en-US": [
+      "ISO C++ portal",
+      "Information about the standard and its documents.",
+    ],
   },
   {
     title: "Rust",
-    label: "Livro oficial",
     href: "https://doc.rust-lang.org/book/",
-    detail: "Fundamentos da linguagem e do ecossistema.",
+    "pt-BR": ["Livro oficial", "Fundamentos da linguagem e do ecossistema."],
+    "en-US": [
+      "The official book",
+      "Fundamentals of the language and its ecosystem.",
+    ],
   },
   {
     title: "Python",
-    label: "Tutorial oficial",
     href: "https://docs.python.org/3/tutorial/",
-    detail: "Introdução à linguagem e à biblioteca padrão.",
+    "pt-BR": [
+      "Tutorial oficial",
+      "Introdução à linguagem e à biblioteca padrão.",
+    ],
+    "en-US": [
+      "Official tutorial",
+      "An introduction to the language and the standard library.",
+    ],
   },
   {
     title: "CMake",
-    label: "Documentação oficial",
     href: "https://cmake.org/cmake/help/latest/",
-    detail: "Build e configuração de projetos C/C++.",
+    "pt-BR": [
+      "Documentação oficial",
+      "Build e configuração de projetos C/C++.",
+    ],
+    "en-US": [
+      "Official documentation",
+      "Building and configuring C/C++ projects.",
+    ],
   },
   {
     title: "cppreference",
-    label: "Referência comunitária",
     href: "https://en.cppreference.com/w/cpp",
-    detail: "Consulta prática de C++; não é documentação do comitê.",
+    "pt-BR": [
+      "Referência comunitária",
+      "Consulta prática de C++; não é documentação do comitê.",
+    ],
+    "en-US": [
+      "Community reference",
+      "A practical C++ reference; not committee documentation.",
+    ],
   },
 ] as const;
+
+export function referencesFor(locale: Locale) {
+  return entries.map((entry) => ({
+    title: entry.title,
+    href: entry.href,
+    label: entry[locale][0],
+    detail: entry[locale][1],
+  }));
+}

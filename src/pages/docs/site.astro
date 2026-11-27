@@ -1,0 +1,232 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import DocsSidebar from "../../features/documentacao/DocsSidebar.astro";
+import "../../features/documentacao/documentacao.css";
+import { pageHref, routeFor, siteRepositoryUrl } from "../../site";
+
+const projectDocs = [
+  {
+    title: "Code and README",
+    label: "REPOSITORY",
+    href: siteRepositoryUrl,
+    detail: "Start with the current state, the commands and the source code.",
+  },
+  {
+    title: "Architecture",
+    label: "ROUTES AND PUBLISHING",
+    href: `${siteRepositoryUrl}/blob/main/docs/ARCHITECTURE.md`,
+    detail: "Understand collections, themes, checks and the Pages workflow.",
+  },
+  {
+    title: "How to contribute",
+    label: "PULL REQUESTS",
+    href: `${siteRepositoryUrl}/blob/main/CONTRIBUTING.md`,
+    detail: "Criteria for the interface, content and guide verification.",
+  },
+  {
+    title: "Technical roadmap",
+    label: "NEXT DELIVERIES",
+    href: `${siteRepositoryUrl}/blob/main/docs/ROADMAP.md`,
+    detail: "Priorities and completion criteria, with no promised dates.",
+  },
+] as const;
+// Os documentos do repositório estão em português.
+---
+
+<BaseLayout
+  current="docs"
+  title="About this site"
+  description="Architecture, contribution process and verifiable roadmap of the public Kinein Vectis site."
+>
+  <div class="docs-shell shell">
+    <DocsSidebar
+      title="The site project"
+      label="Sections about the site"
+      links={[
+        { href: "#estado-site", text: "Current state" },
+        { href: "#arquitetura-site", text: "Architecture" },
+        { href: "#roteiro-site", text: "Next deliveries" },
+        { href: "#colaborar-site", text: "How to contribute" },
+        {
+          href: routeFor("docs", "en-US").href,
+          text: "Back to the documentation",
+        },
+      ]}
+    />
+
+    <div class="docs-main">
+      <header class="docs-intro enter">
+        <p class="kicker">A PROJECT OPEN TO CONTRIBUTIONS</p>
+        <h1>The site is a project too.</h1>
+        <p class="docs-intro-copy">
+          See how the site works, what is already available and how to
+          contribute. This roadmap is about the site; the state of the IDE is
+          described on the{" "}
+          <a
+            class="inline-link"
+            href={`${routeFor("home", "en-US").href}#status`}
+          >
+            home page
+          </a>
+          .
+        </p>
+      </header>
+
+      <section
+        id="estado-site"
+        class="docs-section section-surface"
+        aria-labelledby="estado-site-title"
+      >
+        <div class="docs-heading">
+          <span class="label">01 / ON THIS SITE</span>
+          <h2 id="estado-site-title">What exists today.</h2>
+        </div>
+        <p>
+          A home page with screenshots and demos of the IDE, the state of the
+          core rewrite and the 0.4 prototype to download, update notes, C++,
+          Rust and Python paths and a C exercise. The site opens in English and
+          has a Portuguese version; guides and studies have translations linked
+          to their source text, and the update notes are still in Portuguese
+          only. Three themes and three accent colors. Before publishing, the
+          build checks types, style, color contrast, HTML, internal links and
+          each page's security policy.
+        </p>
+        <p>
+          The{" "}
+          <a
+            class="inline-link"
+            href={pageHref("/pt/estudos/cpp/telemetria-local/", "en-US")}
+          >
+            telemetry study
+          </a>{" "}
+          can be run from the terminal or as a continuation of the C++ project.
+          The tutorials show the version and environment used when the steps
+          were reproduced.
+        </p>
+      </section>
+
+      <section
+        id="arquitetura-site"
+        class="docs-section section-surface"
+        aria-labelledby="arquitetura-site-title"
+      >
+        <div class="docs-heading">
+          <span class="label">02 / HOW IT WORKS</span>
+          <h2 id="arquitetura-site-title">
+            Static pages and verified content.
+          </h2>
+        </div>
+        <p>
+          Astro generates the static pages, and GitHub Pages serves the files.
+          The site works without its own backend or database. Theme preferences
+          stay in the browser. Language studies are written in Markdown and only
+          become a public page when they are marked as verified.
+        </p>
+        <p>
+          To work on the repository, use Node.js 24, <code>npm ci</code> and
+          <code>npm run dev</code>. Before proposing a change, run
+          <code>npm run build:pages</code>. The architecture documentation in
+          the repository describes collections, routes and publishing in detail;
+          the repository documents are written in Portuguese.
+        </p>
+      </section>
+
+      <section
+        id="roteiro-site"
+        class="docs-section section-surface"
+        aria-labelledby="roteiro-site-title"
+      >
+        <div class="docs-heading">
+          <span class="label">03 / SITE ROADMAP</span>
+          <h2 id="roteiro-site-title">
+            Upcoming work, with completion criteria.
+          </h2>
+        </div>
+        <ol class="learning-sequence">
+          <li class="card">
+            <strong>Finish the English version and redo the Guide</strong>
+            <p>
+              Translate the update notes, with the same link to the source file
+              used by guides and studies. Redo the Guide when the interface
+              connects to the new core.
+            </p>
+          </li>
+          <li class="card">
+            <strong>Expand the verified studies</strong>
+            <p>
+              Add input validation and tests in C++ after running the examples
+              and checking each result.
+            </p>
+          </li>
+          <li class="card">
+            <strong>Bring back automatic checks</strong>
+            <p>
+              Run the build on every pull request again as soon as the account
+              can start GitHub Actions jobs.
+            </p>
+          </li>
+          <li class="card">
+            <strong>Check the external links</strong>
+            <p>
+              The build checks internal links; the essential external ones are
+              reviewed with every content change.
+            </p>
+          </li>
+        </ol>
+        <p>
+          IDE features that are not yet validated have no publication date as a
+          guide. The{" "}
+          <a
+            class="inline-link"
+            href={`${siteRepositoryUrl}/blob/main/docs/ROADMAP.md`}
+          >
+            detailed roadmap
+          </a>{" "}
+          records the conditions for each delivery.
+        </p>
+      </section>
+
+      <section
+        id="colaborar-site"
+        class="docs-section section-surface"
+        aria-labelledby="colaborar-site-title"
+      >
+        <div class="docs-heading">
+          <span class="label">04 / CONTRIBUTE</span>
+          <h2 id="colaborar-site-title">Fixes and studies are welcome.</h2>
+        </div>
+        <p>
+          Explain the problem, show the expected result and say how you checked
+          the change. For a study, record sources, tools and the result of
+          running it. Publishing stays with the maintainers.
+        </p>
+        <p>
+          The{" "}
+          <a class="inline-link" href={routeFor("collaborate", "en-US").href}>
+            Community
+          </a>{" "}
+          area brings together independent tasks, their state on GitHub and
+          credits for the people who contribute. Read the{" "}
+          <a class="inline-link" href={routeFor("rules", "en-US").href}>
+            submission rules
+          </a>{" "}
+          before preparing your contribution.
+        </p>
+        <div class="docs-card-grid auto-grid">
+          {projectDocs.map((doc) => (
+            <a
+              class="docs-card card card-interactive"
+              href={doc.href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span class="label">{doc.label} ↗</span>
+              <h3>{doc.title}</h3>
+              <p>{doc.detail}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    </div>
+  </div>
+</BaseLayout>

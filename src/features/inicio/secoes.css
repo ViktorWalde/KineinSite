@@ -71,12 +71,14 @@
   margin-block-start: var(--space-m);
 }
 
-.try-actions {
+/* Os guias vêm logo depois do cartão do protótipo, como segundo passo. */
+.start-guides-title {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-m) var(--space-l);
-  margin-block-start: var(--space-xl);
+  align-items: baseline;
+  gap: 0.35rem 0.75rem;
+  margin-block: var(--space-2xl) 0;
+  font-size: var(--text-xl);
 }
 
 .home-topic > #novidades {
@@ -116,7 +118,7 @@
 }
 
 .product-starts {
-  margin-block-start: var(--space-xl);
+  margin-block-start: var(--space-l);
 }
 
 .product-start {

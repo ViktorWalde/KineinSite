@@ -1,0 +1,39 @@
+---
+import { otherLocale, type Locale } from "../i18n/config";
+import { equivalentRoutes, resolveRoute } from "../i18n/routing";
+import { uiFor } from "../i18n/ui";
+
+interface Props {
+  locale: Locale;
+}
+// Um link nativo, sem JavaScript nem armazenamento: leva à mesma página no
+// outro idioma ou, se ela ainda não existir lá, à página inicial dele. Só o
+// ícone fica visível (a HUD precisa caber em uma linha); o nome acessível e o
+// title dizem o idioma de destino.
+const { locale } = Astro.props;
+const target = otherLocale(locale);
+const base = import.meta.env.BASE_URL;
+const equivalent = equivalentRoutes(Astro.url.pathname, base).find(
+  (page) => page.locale === target,
+);
+const href = equivalent?.href ?? resolveRoute("home", target, base).href;
+const messages = uiFor(locale).language;
+const label = equivalent ? messages.switchTo : messages.switchHome;
+const lang = target.slice(0, 2);
+---
+
+<a
+  class="language-switch"
+  href={href}
+  hreflang={target}
+  lang={lang}
+  aria-label={label}
+  title={label}
+  data-language-switch={target}
+>
+  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+    <circle cx="12" cy="12" r="9"></circle>
+    <path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9"></path>
+    <path d="M12 3c-2.5 2.7-3.8 5.7-3.8 9s1.3 6.3 3.8 9"></path>
+  </svg>
+</a>

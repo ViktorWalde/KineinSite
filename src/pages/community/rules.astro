@@ -1,0 +1,15 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ContributionRules from "../../features/contribuicao/ContributionRules.astro";
+import "../../features/contribuicao/contribuicao.css";
+---
+
+<BaseLayout
+  current="collaborate"
+  title="Rules for preparing and sending your contribution"
+  description="Independent scope, agreement in the issue, validation, evidence and a pull request template: the rules for sending your contribution to Kinein Vectis and its site for maintainer review."
+>
+  <div class="shell">
+    <ContributionRules locale="en-US" />
+  </div>
+</BaseLayout>

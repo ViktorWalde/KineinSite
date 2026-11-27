@@ -2,8 +2,11 @@ import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import process from "node:process";
 import { setTimeout as delay } from "node:timers/promises";
-import { downloadRelease as release } from "../src/data/download.ts";
-import { publicVersion, releaseUrl, repositoryUrl } from "../src/site.ts";
+import {
+  prototypeArchiveUrl,
+  prototypeDownload as prototype,
+  prototypeReleaseUrl,
+} from "../src/data/prototype.ts";
 import { openBrowser } from "./lib/browser.mjs";
 
 const output = `test-results/d-install-2026-11-13/${process.env.KINEIN_TEST_BASE === "/" ? "root" : "pages"}`;
@@ -39,7 +42,7 @@ async function viewport(width, height = 900) {
 }
 async function panelState() {
   return evaluate(
-    "(()=>{const panel=document.querySelector('.download-panel');return {overflow:document.documentElement.scrollWidth>innerWidth,panelOverflow:panel.scrollWidth>panel.clientWidth,controls:[...panel.querySelectorAll('a,summary')].filter(el=>el.checkVisibility()).map(el=>({text:el.textContent.trim(),height:el.getBoundingClientRect().height})),alternative:panel.querySelector('details').open}})()",
+    "(()=>{const panel=document.querySelector('.download-panel');return {overflow:document.documentElement.scrollWidth>innerWidth,panelOverflow:panel.scrollWidth>panel.clientWidth,controls:[...panel.querySelectorAll('a,summary')].filter(el=>el.checkVisibility()).map(el=>({text:el.textContent.trim(),height:el.getBoundingClientRect().height}))}})()",
   );
 }
 try {
@@ -52,12 +55,14 @@ try {
   });
   await viewport(1366);
   await navigate();
+  // Todos os CTAs de download levam ao mesmo painel, em Instalar a IDE.
   const home = await evaluate(
-    "({install:document.querySelector('[data-hud-item=docs-install]').href,header:document.querySelector('.header-download').href,headerTarget:document.querySelector('.header-download').target,hero:document.querySelector('.hero-actions a').href,starts:[...document.querySelectorAll('.product-starts > a')].map(a=>a.href),panels:document.querySelectorAll('.download-panel').length,footer:[...document.querySelectorAll('.site-footer a')].filter(a=>a.textContent.trim().startsWith('Baixar')).map(a=>a.href)})",
+    "({install:document.querySelector('[data-hud-item=docs-install]').href,header:document.querySelector('.header-download').href,headerTarget:document.querySelector('.header-download').target,hero:document.querySelector('.hero-actions a').href,callout:document.querySelector('#prototype .button-primary').href,starts:[...document.querySelectorAll('.product-starts > a')].map(a=>a.href),panels:document.querySelectorAll('.download-panel').length,footer:[...document.querySelectorAll('.site-footer a')].filter(a=>a.hash==='#download').map(a=>a.href)})",
   );
   assert.equal(home.panels, 0, "Download concentrado em Instalar a IDE.");
-  assert.equal(home.header, `${home.install}#baixar-beta`);
+  assert.equal(home.header, `${home.install}#download`);
   assert.equal(home.hero, home.header);
+  assert.equal(home.callout, home.header);
   assert.equal(home.headerTarget, "");
   assert.deepEqual(home.footer, [home.header]);
   await evaluate("document.querySelector('#desktop-docs-trigger').focus()");
@@ -68,78 +73,99 @@ try {
     `location.href===${JSON.stringify(home.install)} && document.readyState==='complete' && document.documentElement.dataset.enhanced==='true' && document.querySelector('.download-panel')`,
   );
   const initial = await evaluate(
-    "(()=>{const panel=document.querySelector('.download-panel');return {text:panel.textContent,links:[...panel.querySelectorAll('a')].map(a=>({href:a.href,target:a.target,rel:a.rel,text:a.textContent.trim()})),note:document.querySelector('[data-hud-item=updates-public-note]').href,install:document.querySelector('[data-hud-item=docs-install]').href,verification:document.querySelector('.download-verify').href,panels:document.querySelectorAll('.download-panel').length,order:panel.compareDocumentPosition(document.querySelector('.guide-article')),heading:panel.querySelector('h2').textContent}})()",
+    "(()=>{const panel=document.querySelector('.download-panel');const steps=document.querySelector('.prose');return {text:panel.textContent,links:[...panel.querySelectorAll('a')].map(a=>({href:a.href,target:a.target,rel:a.rel,text:a.textContent.trim()})),verification:document.querySelector('.download-verify').href,warning:document.querySelector('.download-warning').textContent,status:document.querySelector('.download-warning a').href,panels:document.querySelectorAll('.download-panel').length,order:panel.compareDocumentPosition(steps)}})()",
   );
   assert.equal(initial.panels, 1);
   assert.ok(initial.order & 4, "Download aparece antes do passo a passo.");
-  assert.ok(initial.text.includes(`DOWNLOAD · BETA ${publicVersion}`));
+  // Inglês por padrão: o único pacote é o protótipo, avisado como tal.
+  assert.ok(initial.text.includes(`DOWNLOAD · PROTOTYPE ${prototype.version}`));
   assert.ok(
-    initial.text.includes(release.platform) &&
-      initial.text.includes(`glibc ${release.minimumGlibc}+`) &&
-      /Wayland ou X11/.test(initial.text),
+    initial.text.includes(prototype.platform) &&
+      initial.text.includes(`glibc ${prototype.minimumGlibc}+`) &&
+      initial.text.includes("X11 or Wayland"),
   );
   assert.ok(
-    initial.text.includes("37,9 MiB") && initial.text.includes("38,5 MiB"),
+    initial.warning.includes("not the current IDE") &&
+      initial.warning.includes("C++23"),
+    "Aviso de protótipo antes do download",
   );
-  for (const asset of [release.archive, release.appImage, release.checksum]) {
-    const link = initial.links.find(
-      (link) =>
-        link.href ===
-        `${repositoryUrl}/releases/download/${release.tag}/${asset.name}`,
-    );
-    assert.ok(
-      link &&
-        link.target === "_blank" &&
-        link.rel.includes("noopener") &&
-        link.rel.includes("noreferrer"),
-    );
-  }
-  assert.ok(initial.links.some((link) => link.href === releaseUrl));
-  assert.ok(initial.links.some((link) => link.href === initial.note));
-  assert.ok(initial.links.some((link) => link.href === initial.verification));
-  assert.deepEqual(
-    home.starts.map((href) =>
-      new globalThis.URL(href).pathname.split("/").at(-2),
+  assert.equal(
+    initial.status,
+    `${new globalThis.URL(home.install).origin}${new globalThis.URL(browser.base).pathname}#status`,
+  );
+  assert.ok(
+    initial.text.includes(prototype.archive.name) &&
+      initial.text.includes("162.7 MiB") &&
+      initial.text.includes(prototype.archive.sha256),
+  );
+  assert.ok(
+    !/0\.3\.5|beta/i.test(initial.text),
+    "O painel não oferece mais a beta 0.3.5.",
+  );
+  const archive = initial.links.find(
+    (link) => link.href === prototypeArchiveUrl,
+  );
+  assert.ok(
+    archive &&
+      archive.target === "_blank" &&
+      archive.rel.includes("noopener") &&
+      archive.rel.includes("noreferrer") &&
+      archive.text.includes(prototype.archive.name),
+  );
+  const releaseLink = initial.links.find(
+    (link) => link.href === prototypeReleaseUrl,
+  );
+  assert.ok(
+    releaseLink &&
+      releaseLink.target === "_blank" &&
+      releaseLink.rel.includes("noopener"),
+  );
+  assert.ok(
+    initial.links.some((link) =>
+      link.href.endsWith(
+        new globalThis.URL("docs/prototype-0-4/", browser.base).pathname,
+      ),
     ),
-    [
-      "primeiro-projeto-cpp",
-      "primeiro-projeto-rust",
-      "primeiro-projeto-python",
-    ],
+    "Link para a página do protótipo",
+  );
+  assert.equal(
+    initial.verification,
+    `${home.install}#check-that-the-file-arrived-intact`,
+  );
+  // Na página inicial em inglês, os primeiros projetos levam aos guias em
+  // inglês.
+  assert.deepEqual(
+    home.starts.map((href) => new globalThis.URL(href).pathname),
+    ["first-cpp-project", "first-rust-project", "first-python-project"].map(
+      (slug) => new globalThis.URL(`learn/ide/${slug}/`, browser.base).pathname,
+    ),
   );
   report.links = { home, install: initial };
   for (const width of [320, 375, 768, 1024, 1366, 1920])
     for (const theme of ["dark", "light", "warm"])
-      for (const text of ["", "200%"])
-        for (const open of [false, true]) {
-          await viewport(width);
-          await evaluate(
-            `document.documentElement.dataset.theme=${JSON.stringify(theme)};document.documentElement.style.fontSize=${JSON.stringify(text)};document.querySelector('.download-alternative').open=${open}`,
-          );
-          await evaluate(
-            "new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))",
-          );
-          const state = await panelState();
-          assert.ok(
-            !state.overflow &&
-              !state.panelOverflow &&
-              state.controls.every((control) => control.height >= 44),
-            JSON.stringify({ width, theme, text, open, state }),
-          );
-          report.matrix.push({
-            width,
-            theme,
-            text: text || "100%",
-            open,
-            ...state,
-          });
-        }
+      for (const text of ["", "200%"]) {
+        await viewport(width);
+        await evaluate(
+          `document.documentElement.dataset.theme=${JSON.stringify(theme)};document.documentElement.style.fontSize=${JSON.stringify(text)}`,
+        );
+        await evaluate(
+          "new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))",
+        );
+        const state = await panelState();
+        assert.ok(
+          !state.overflow &&
+            !state.panelOverflow &&
+            state.controls.every((control) => control.height >= 44),
+          JSON.stringify({ width, theme, text, state }),
+        );
+        report.matrix.push({ width, theme, text: text || "100%", ...state });
+      }
   report.captures = [];
   for (const width of [320, 375, 1366])
     for (const theme of width === 375 ? ["dark", "light", "warm"] : ["dark"]) {
       await viewport(width, 1700);
       await evaluate(
-        `document.documentElement.style.fontSize='';document.documentElement.dataset.theme=${JSON.stringify(theme)};document.querySelector('.download-alternative').open=true;document.querySelector('.download-panel').scrollIntoView({block:'start',behavior:'instant'})`,
+        `document.documentElement.style.fontSize='';document.documentElement.dataset.theme=${JSON.stringify(theme)};document.querySelector('.download-panel').scrollIntoView({block:'start',behavior:'instant'})`,
       );
       await evaluate(
         "new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))",
@@ -148,36 +174,17 @@ try {
         `${output}/download-${width}-${theme}.png`,
         await browser.screenshot(),
       );
-      report.captures.push({
-        width,
-        height: 1700,
-        theme,
-        text: "100%",
-        open: true,
-      });
+      report.captures.push({ width, height: 1700, theme, text: "100%" });
     }
   await viewport(375);
   await evaluate(
-    "document.documentElement.style.fontSize='';document.querySelector('.download-alternative').open=false;document.querySelector('.download-alternative summary').focus()",
+    "document.documentElement.style.fontSize='';document.querySelector('.download-verify').focus()",
   );
-  await key(" ");
-  assert.ok(
-    await evaluate(
-      "document.querySelector('.download-alternative').open && document.activeElement.matches('.download-alternative summary')",
-    ),
-  );
-  await key(" ");
-  assert.ok(
-    await evaluate(
-      "!document.querySelector('.download-alternative').open && document.activeElement.matches('.download-alternative summary')",
-    ),
-  );
-  await evaluate("document.querySelector('.download-verify').focus()");
   await key("Enter");
   await waitFor(`location.href===${JSON.stringify(initial.verification)}`);
   assert.ok(
     await evaluate(
-      "(()=>{const h=document.getElementById(decodeURIComponent(location.hash.slice(1)));const r=h.getBoundingClientRect();return h.textContent.includes('íntegro') && r.top>=0 && r.top<innerHeight})()",
+      "(()=>{const h=document.getElementById(decodeURIComponent(location.hash.slice(1)));const r=h.getBoundingClientRect();return h.textContent.includes('intact') && r.top>=0 && r.top<innerHeight})()",
     ),
   );
   assert.ok(
@@ -185,15 +192,21 @@ try {
       "document.querySelector('.prose').textContent.includes('sha256sum -c')",
     ),
   );
-  await navigate("aprender/ide/instalar/");
+  await navigate("pt/aprender/ide/instalar/");
+  assert.ok(
+    await evaluate(
+      `(()=>{const t=document.querySelector('.download-panel').textContent;return t.includes(${JSON.stringify(`DOWNLOAD · PROTÓTIPO ${prototype.version}`)}) && t.includes('não a IDE atual') && t.includes('X11 ou Wayland') && t.includes('162,7 MiB')})()`,
+    ),
+    "Painel em português",
+  );
   await evaluate("document.querySelector('.download-links a').focus()");
   await key("Enter");
   await waitFor(
-    `location.href===${JSON.stringify(initial.note)} && document.readyState==='complete'`,
+    "location.pathname.endsWith('/pt/documentacao/prototipo-0-4/') && document.readyState==='complete'",
   );
   assert.ok(
     await evaluate(
-      `document.querySelector('h1').textContent.includes(${JSON.stringify(publicVersion)})`,
+      `document.querySelector('h1').textContent.length>0 && document.body.textContent.includes(${JSON.stringify(prototype.version)})`,
     ),
   );
   await navigate();
@@ -206,8 +219,9 @@ try {
     await evaluate("document.querySelector('h1').textContent.includes('C++')"),
   );
   report.checks.push(
-    "Requisitos e assets oficiais; CTAs levam ao painel de instalação, com nota e três percursos preservados.",
-    "Menu Documentação → Instalar a IDE, verificação por âncora, nota e primeiro projeto por teclado.",
+    "Protótipo como único pacote, avisado como não sendo a IDE atual; sem beta 0.3.5.",
+    "Hero, cartão do protótipo, cabeçalho e rodapé levam ao mesmo painel; painel equivalente em português.",
+    "Menu Documentation → Install the IDE, verificação por âncora, página do protótipo e primeiro projeto por teclado.",
   );
   for (const width of [375, 1366]) {
     await viewport(width);
@@ -230,13 +244,9 @@ try {
     await waitFor(
       `location.href===${JSON.stringify(home.install)} && document.readyState==='complete' && !document.documentElement.dataset.enhanced && document.querySelector('.download-panel')`,
     );
-    await evaluate(
-      "document.querySelector('.download-alternative summary').focus()",
-    );
-    await key(" ");
     assert.ok(
       await evaluate(
-        "document.querySelector('.download-alternative').open && document.activeElement.matches('.download-alternative summary') && document.querySelector('.download-actions a').href.includes('/releases/download/')",
+        "document.querySelector('.download-actions a').href.includes('/releases/download/')",
       ),
     );
     const state = await panelState();
@@ -244,7 +254,7 @@ try {
     await send("Emulation.setScriptExecutionDisabled", { value: false });
   }
   report.checks.push(
-    "Links e opção nativa funcionam sem JavaScript em mobile/desktop.",
+    "Links do painel funcionam sem JavaScript em mobile/desktop.",
   );
   assert.deepEqual(browser.errors, []);
   await writeFile(
@@ -252,7 +262,7 @@ try {
     JSON.stringify(report, null, 2) + "\n",
   );
   globalThis.console.log(
-    `Download: ${report.matrix.length} cenários, assets/requisitos, teclado/foco, instalação/notas/projetos e ausência de JS aprovados.`,
+    `Download: ${report.matrix.length} cenários, pacote/requisitos, CTAs, teclado/foco, protótipo/projetos e ausência de JS aprovados.`,
   );
 } finally {
   await browser.close();

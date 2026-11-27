@@ -1,21 +1,34 @@
 ---
 import "./image-viewer.css";
+import { localeFromPath } from "../../i18n/routing";
+import { uiFor } from "../../i18n/ui";
 interface Props {
   id: string;
 }
 const { id } = Astro.props;
+const t = uiFor(
+  localeFromPath(Astro.url.pathname, import.meta.env.BASE_URL),
+).viewer;
 ---
 
-<dialog class="ide-image-dialog" aria-labelledby={`${id}-image-title`}>
+<dialog
+  class="ide-image-dialog"
+  aria-labelledby={`${id}-image-title`}
+  data-label-title={t.title}
+  data-label-original={t.original}
+  data-label-fit={t.fit}
+  data-label-open={t.openTutorial}
+  data-label-hint={t.open}
+>
   <div class="ide-image-toolbar">
-    <p id={`${id}-image-title`}>Captura da Kinein Vectis</p>
+    <p id={`${id}-image-title`}>{t.title}</p>
     <div class="ide-image-actions">
       <button
         class="button button-secondary button-small"
         type="button"
         data-image-zoom
       >
-        Tamanho original
+        {t.original}
       </button>
       <form method="dialog">
         <button
@@ -23,16 +36,12 @@ const { id } = Astro.props;
           type="submit"
           autofocus
         >
-          Fechar <span aria-hidden="true">×</span>
+          {t.close} <span aria-hidden="true">×</span>
         </button>
       </form>
     </div>
   </div>
-  <div
-    class="ide-image-stage"
-    tabindex="0"
-    aria-label="Captura ampliada. Role para ver os detalhes."
-  ></div>
+  <div class="ide-image-stage" tabindex="0" aria-label={t.stage}></div>
 </dialog>
 <script>
   import "./image-viewer";

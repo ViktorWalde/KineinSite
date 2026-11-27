@@ -306,3 +306,10 @@
     white-space: normal;
   }
 }
+
+/* Nota de tradução no fim dos capítulos em inglês. */
+.guide-translation {
+  margin-block-start: var(--space-l);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}

@@ -45,7 +45,7 @@ try {
   await send("Page.addScriptToEvaluateOnNewDocument", {
     source: `const originalFetch=window.fetch.bind(window);window.fetch=(input,options)=>String(input).startsWith('https://api.github.com/repos/')?Promise.resolve(new Response(JSON.stringify(String(input).includes('/issues?')?[{number:1,title:'Tarefa de teste',body:'Descrição pública para conferir a apresentação.',state:'open',labels:[{name:'help wanted'}],assignees:[],updated_at:'2026-10-24T12:00:00Z'}]:[]),{headers:{'Content-Type':'application/json'}})):originalFetch(input,options);`,
   });
-  await navigate("colabore/");
+  await navigate("pt/colabore/");
   await waitFor("document.querySelectorAll('.task-card').length === 2");
   for (const theme of ["dark", "light", "warm"]) {
     for (const accent of ["amber", "blue", "teal"]) {
@@ -148,35 +148,36 @@ try {
   await navigate();
   await motion(false);
   await evaluate(
-    "document.querySelector('#gallery-beta [data-image-open]').focus()",
+    // A galeria abre no editor; o teste troca para as ferramentas.
+    "document.querySelector('#preview-shot-editor [data-image-open]').focus()",
   );
   assert.ok(
     await evaluate(
-      "document.activeElement.matches('#gallery-beta [data-image-open]')",
+      "document.activeElement.matches('#preview-shot-editor [data-image-open]')",
     ),
   );
-  await evaluate("document.querySelector('#gallery-preview-tab').click()");
+  await evaluate("document.querySelector('#preview-tab-ambiente').click()");
   assert.ok(
     await evaluate(
-      "document.querySelector('#gallery-beta').hidden && document.querySelector('#gallery-beta').inert && document.querySelector('#gallery-beta').classList.contains('is-leaving')",
+      "document.querySelector('#preview-shot-editor').hidden && document.querySelector('#preview-shot-editor').inert && document.querySelector('#preview-shot-editor').classList.contains('is-leaving')",
     ),
   );
   assert.ok(
-    await evaluate("document.activeElement.id==='gallery-preview-tab'"),
+    await evaluate("document.activeElement.id==='preview-tab-ambiente'"),
     "O foco deve sair do painel oculto e acompanhar a aba selecionada",
   );
   await evaluate(
-    "document.querySelector('#gallery-beta-tab').click();document.querySelector('#gallery-preview-tab').click();document.querySelector('#gallery-beta-tab').click()",
+    "document.querySelector('#preview-tab-editor').click();document.querySelector('#preview-tab-ambiente').click();document.querySelector('#preview-tab-editor').click()",
   );
   await motion(true);
   assert.ok(
     await evaluate(
-      "!document.querySelector('#gallery-beta').hidden && document.querySelectorAll('.is-leaving').length===0",
+      "!document.querySelector('#preview-shot-editor').hidden && document.querySelectorAll('.is-leaving').length===0",
     ),
   );
   await motion(false);
   await evaluate(
-    "document.querySelector('#gallery-beta [data-image-open]').click()",
+    "document.querySelector('#gallery-preview [data-image-open]').click()",
   );
   await waitFor("Boolean(document.querySelector('dialog[open]'))");
   await settle("dialog[open]");
@@ -206,7 +207,7 @@ try {
     nativeVirtualKeyCode: 27,
   });
   await waitFor(
-    "!window.__dialog.open && document.activeElement.matches('#gallery-beta [data-image-open]')",
+    "!window.__dialog.open && document.activeElement.matches('#gallery-preview [data-image-open]')",
   );
   await evaluate(
     "Promise.allSettled(window.__dialog.getAnimations().map(animation=>animation.finished))",
@@ -216,7 +217,7 @@ try {
   );
   await motion(true);
   await evaluate(
-    "document.querySelector('#gallery-beta [data-image-open]').click()",
+    "document.querySelector('#gallery-preview [data-image-open]').click()",
   );
   assert.ok(
     await evaluate(

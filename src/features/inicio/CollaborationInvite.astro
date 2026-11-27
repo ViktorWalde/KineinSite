@@ -1,26 +1,72 @@
 ---
-import { sitePath } from "../../site";
+import { discordUrl, routeFor } from "../../site";
+import type { Locale } from "../../i18n/config";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const collaborate = routeFor("collaborate", locale);
+const rules = routeFor("rules", locale);
+const t =
+  locale === "en-US"
+    ? {
+        kicker: "THE NEXT PART CAN CARRY YOUR MARK TOO",
+        title: "Follow the rewrite. Help build what comes next.",
+        text: "A test of the prototype, a suggestion, a clearer guide. You don't need a big contribution to make a difference. Find a way to take part and help Vectis grow with the people who use it.",
+        find: "Find my way to help",
+        rules: "How to send your contribution",
+        portuguese: " (in Portuguese)",
+        discord: "Join the Vectis Discord",
+      }
+    : {
+        kicker: "A PRÓXIMA PARTE TAMBÉM PODE TER SUA MARCA",
+        title: "Acompanhe a reescrita. Ajude a construir o que vem depois.",
+        text: "Um teste do protótipo, uma sugestão, um guia mais claro. Você não precisa começar com uma grande entrega para fazer diferença. Encontre uma forma de participar e ajude a Vectis a evoluir com quem usa a IDE.",
+        find: "Encontrar meu jeito de ajudar",
+        rules: "Como enviar sua contribuição",
+        portuguese: "",
+        discord: "Entrar no Discord da Vectis",
+      };
 ---
 
 <section class="closing-section" aria-labelledby="collaboration-title">
   <div class="shell closing-layout reveal">
     <div>
-      <p class="kicker">A PRÓXIMA PARTE TAMBÉM PODE TER SUA MARCA</p>
-      <h2 id="collaboration-title">
-        Experimente hoje. Ajude a construir o que vem depois.
-      </h2>
-      <p>
-        Um teste, uma sugestão, um guia mais claro. Você não precisa começar com
-        uma grande entrega para fazer diferença. Encontre uma forma de
-        participar e ajude a Vectis a evoluir com quem usa a IDE.
-      </p>
+      <p class="kicker">{t.kicker}</p>
+      <h2 id="collaboration-title">{t.title}</h2>
+      <p>{t.text}</p>
     </div>
     <div class="closing-actions">
-      <a class="button button-primary" href={sitePath("/colabore/")}>
-        Encontrar meu jeito de ajudar <span aria-hidden="true">→</span>
+      <a
+        class="button button-primary"
+        href={collaborate.href}
+        hreflang={collaborate.isFallback ? collaborate.locale : undefined}
+      >
+        {t.find}
+        {collaborate.isFallback && t.portuguese && (
+          <span class="lang-hint">{t.portuguese.trim()}</span>
+        )}
+        <span aria-hidden="true">→</span>
       </a>
-      <a class="button button-secondary" href={sitePath("/colabore/regras/")}>
-        Como enviar sua contribuição <span aria-hidden="true">→</span>
+      <a
+        class="button button-secondary"
+        href={rules.href}
+        hreflang={rules.isFallback ? rules.locale : undefined}
+      >
+        {t.rules}
+        {rules.isFallback && t.portuguese && (
+          <span class="lang-hint">{t.portuguese.trim()}</span>
+        )}
+        <span aria-hidden="true">→</span>
+      </a>
+      <a
+        class="inline-link"
+        href={discordUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {t.discord} <span aria-hidden="true">↗</span>
       </a>
     </div>
   </div>

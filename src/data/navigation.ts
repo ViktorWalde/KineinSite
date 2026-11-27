@@ -1,9 +1,14 @@
 import { defaultLocale, type Locale } from "../i18n/config.ts";
-import { pathWithBase, resolveRoute, type RouteId } from "../i18n/routing.ts";
+import {
+  localizedPath,
+  pathWithBase,
+  resolveRoute,
+  type RouteId,
+} from "../i18n/routing.ts";
 import { uiFor } from "../i18n/ui.ts";
+import { prototypeDownload } from "./prototype.ts";
 import {
   discordUrl,
-  publicTag,
   repositoryUrl,
   siteRepositoryUrl,
   type SiteSection,
@@ -42,17 +47,13 @@ export const navigationGroups = [
       },
       {
         id: "product-status",
-        labelKey: "hud.availableBeta",
-        destination: { type: "route", route: "home", fragment: "estado" },
+        labelKey: "hud.projectStatus",
+        destination: { type: "route", route: "home", fragment: "status" },
       },
       {
         id: "product-demos",
         labelKey: "hud.demos",
-        destination: {
-          type: "route",
-          route: "home",
-          fragment: "desenvolvimento",
-        },
+        destination: { type: "route", route: "prototype" },
       },
     ],
   },
@@ -73,11 +74,6 @@ export const navigationGroups = [
         id: "docs-install",
         labelKey: "hud.install",
         destination: { type: "entry", entry: "install" },
-      },
-      {
-        id: "docs-manual",
-        labelKey: "nav.manual",
-        destination: { type: "route", route: "manual" },
       },
       {
         id: "docs-references",
@@ -136,7 +132,6 @@ export type HudGroup = (typeof navigationGroups)[number]["id"];
 export const groupForSection: Record<SiteSection, HudGroup> = {
   home: "product",
   guide: "docs",
-  manual: "docs",
   docs: "docs",
   collaborate: "community",
   updates: "updates",
@@ -147,7 +142,7 @@ function labelsFor(locale: Locale) {
   return {
     "hud.overview": messages.hud.overview,
     "hud.interface": messages.hud.interface,
-    "hud.availableBeta": messages.hud.availableBeta,
+    "hud.projectStatus": messages.hud.projectStatus,
     "hud.demos": messages.hud.demos,
     "hud.install": messages.hud.install,
     "hud.references": messages.hud.references,
@@ -157,7 +152,6 @@ function labelsFor(locale: Locale) {
     "hud.versionNotes": messages.hud.versionNotes,
     "nav.docs": messages.nav.docs,
     "nav.guide": messages.nav.guide,
-    "nav.manual": messages.nav.manual,
     "nav.collaborate": messages.nav.collaborate,
     "footer.ideCode": messages.footer.ideCode,
     "footer.siteCode": messages.footer.siteCode,
@@ -192,7 +186,10 @@ export function resolveNavigation({
     throw new Error(
       "HUD: instalação obrigatória não publicada (ide/instalar).",
     );
-  const publicNote = updates.find((entry) => entry.data.tag === publicTag);
+  // A nota do protótipo para download; o site não oferece outra versão.
+  const publicNote = updates.find(
+    (entry) => entry.data.tag === prototypeDownload.releaseTag,
+  );
   const labels = labelsFor(locale);
   return navigationGroups.map((group) => ({
     id: group.id,
@@ -209,19 +206,26 @@ export function resolveNavigation({
       const resolved =
         target.type === "route"
           ? resolveRoute(target.route, locale, base)
-          : {
-              locale: defaultLocale,
-              isFallback: !external && locale !== defaultLocale,
-              href:
-                target.type === "external"
-                  ? externalDestinations[target.key]
-                  : pathWithBase(
-                      target.entry === "install"
-                        ? `/aprender/${install.id}/`
-                        : `/atualizacoes/${publicNote?.id ?? ""}/`,
-                      base,
+          : target.type === "external"
+            ? {
+                locale: defaultLocale,
+                isFallback: false,
+                href: externalDestinations[target.key],
+              }
+            : target.entry === "install"
+              ? resolveRoute("install", locale, base)
+              : {
+                  // As notas de versão ainda só existem em português.
+                  locale: "pt-BR" as const,
+                  isFallback: locale !== "pt-BR",
+                  href: pathWithBase(
+                    localizedPath(
+                      `/atualizacoes/${publicNote?.id ?? ""}/`,
+                      "pt-BR",
                     ),
-            };
+                    base,
+                  ),
+                };
       return [
         {
           id: item.id,

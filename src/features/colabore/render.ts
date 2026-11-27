@@ -1,4 +1,14 @@
 import { normalize, summary, type Contributor, type Task } from "./model";
+import { repositories } from "./repositories";
+import { collaborateFor, documentLocale } from "../../i18n/collaborate";
+
+const locale = documentLocale();
+const copy = collaborateFor(locale);
+const t = copy.client;
+function repositoryName(name: string): string {
+  const repository = repositories.find((item) => item.name === name);
+  return repository ? copy.repositories[repository.id] : name;
+}
 
 function element<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -36,7 +46,7 @@ export function taskCard(task: Task): HTMLElement {
   const meta = element(
     "p",
     "task-meta",
-    `${task.repository.name} / #${String(task.number)}`,
+    `${repositoryName(task.repository.name)} / #${String(task.number)}`,
   );
   const title = element("h4", "task-title");
   const url = `${task.repository.url}/issues/${String(task.number)}`;
@@ -44,21 +54,18 @@ export function taskCard(task: Task): HTMLElement {
   const description = element(
     "p",
     "task-description",
-    summary(task.description) ||
-      "Consulte o escopo e os critérios de aceite na issue.",
+    summary(task.description) || t.noDescription,
   );
   card.append(meta, title, description);
   const labels = element("ul", "task-labels");
-  labels.setAttribute("aria-label", "Marcadores da tarefa");
+  labels.setAttribute("aria-label", t.labels);
   for (const label of task.labels.slice(0, 5)) {
     const badge = element(
       "li",
       normalize(label) === "good first issue"
         ? "task-label task-label-first"
         : "task-label",
-      normalize(label) === "good first issue"
-        ? "Boa primeira contribuição"
-        : label,
+      normalize(label) === "good first issue" ? t.firstLabel : label,
     );
     labels.append(badge);
   }
@@ -68,13 +75,13 @@ export function taskCard(task: Task): HTMLElement {
       element(
         "p",
         "task-assignees",
-        `Responsáveis no GitHub: ${task.assignees.map((name) => `@${name}`).join(", ")}`,
+        `${t.assignees}${task.assignees.map((name) => `@${name}`).join(", ")}`,
       ),
     );
   if (task.description.length > 220) {
     const details = element("details", "task-details");
     details.append(
-      element("summary", "", "Ler descrição da issue"),
+      element("summary", "", t.readMore),
       element("p", "task-full-description", task.description),
     );
     card.append(details);
@@ -84,14 +91,12 @@ export function taskCard(task: Task): HTMLElement {
     const stamp = element(
       "time",
       "task-date",
-      `Atualizada em ${new Intl.DateTimeFormat("pt-BR").format(date)}`,
+      `${t.updated}${new Intl.DateTimeFormat(locale).format(date)}`,
     );
     stamp.dateTime = date.toISOString();
     card.append(stamp);
   }
-  card.append(
-    externalLink(url, "inline-link task-action", "Ver tarefa no GitHub ↗"),
-  );
+  card.append(externalLink(url, "inline-link task-action", t.view));
   return card;
 }
 
@@ -105,8 +110,8 @@ export function contributorCard(person: Contributor): HTMLElement {
     person.login.slice(0, 2).toUpperCase(),
   );
   monogram.setAttribute("aria-hidden", "true");
-  const copy = element("div", "contributor-copy");
-  copy.append(
+  const text = element("div", "contributor-copy");
+  text.append(
     externalLink(
       `https://github.com/${encodeURIComponent(person.login)}`,
       "contributor-signature",
@@ -114,17 +119,16 @@ export function contributorCard(person: Contributor): HTMLElement {
     ),
   );
   const label =
-    person.login.toLowerCase() === "viktorwalde" ? "Mantenedor · " : "";
-  copy.append(
-    element("p", "collab-note", `${label}${person.projects.join(" · ")}`),
-  );
-  copy.append(
+    person.login.toLowerCase() === "viktorwalde" ? t.maintainer : "";
+  const projects = person.projects.map(repositoryName).join(" · ");
+  text.append(element("p", "collab-note", `${label}${projects}`));
+  text.append(
     element(
       "p",
       "collab-note",
-      `${person.commits.toLocaleString("pt-BR")} ${person.commits === 1 ? "commit registrado" : "commits registrados"} no GitHub`,
+      t.commits(person.commits, person.commits.toLocaleString(locale)),
     ),
   );
-  card.append(monogram, copy);
+  card.append(monogram, text);
   return card;
 }

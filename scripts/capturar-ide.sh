@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Gera as capturas reais da IDE exibidas no site (assets/ide/*.png) a partir
-# de um AppImage publicado, sem tela (Xvfb) e sem tocar na sua configuração:
-# HOME, XDG e o projeto de demonstração vivem num diretório temporário.
+# Gera as capturas reais do protótipo 0.4 exibidas no site
+# (assets/ide/desenvolvimento/*.png), sem tela (Xvfb) e sem tocar na sua
+# configuração: HOME, XDG e o projeto de demonstração vivem num diretório
+# temporário.
 #
-#   bash scripts/capturar-ide.sh <caminho/do/AppImage>
-#   bash scripts/capturar-ide.sh <executavel-de-desenvolvimento> --preview
+#   bash scripts/capturar-ide.sh <AppImage ou executável do protótipo>
 #
-# Depois, atualize version e capturedAt em src/data/ide-screens.ts.
+# Depois, atualize capturedAt em src/data/development-screens.ts.
 # Requer: xvfb-run, cmake, g++, git e clangd (sem ele a captura mostra o
 # servidor de linguagem ausente, o que não é o uso normal). O projeto de
 # demonstração é o programa do estudo de C++20 do site (src/content/estudos/cpp/telemetria-local.md),
@@ -15,11 +15,9 @@ set -euo pipefail
 
 executable="$(realpath "${1:?Informe o caminho do executável da Kinein Vectis.}")"
 repo_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-out_dir="$repo_dir/assets/ide"
-if [[ "${2:-}" == --preview ]]; then
-  out_dir="$out_dir/desenvolvimento"
-elif [[ -n "${2:-}" ]]; then
-  echo 'O único segundo argumento aceito é --preview.' >&2
+out_dir="$repo_dir/assets/ide/desenvolvimento"
+if [[ -n "${2:-}" ]]; then
+  echo 'Informe só o executável do protótipo.' >&2
   exit 1
 fi
 study="$repo_dir/src/content/estudos/cpp/telemetria-local.md"

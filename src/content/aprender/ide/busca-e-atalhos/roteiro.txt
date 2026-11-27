@@ -1,57 +1,62 @@
 # Reprodução do capítulo "Busca e atalhos" (scripts/capturar-tutorial.sh).
-# Recria o ola-kinein do capítulo 2 pela tela inicial.
+# Os blocos 1 e 2 (sudo dnf/apt) não rodam aqui: fd e ripgrep já estão no
+# sistema de teste. Recria o ola-kinein do capítulo de C++ pela tela inicial.
 pasta .
-bloco 1
-bloco 2
-conferir fdfind
+bloco 3                # versões
+conferir fd
 conferir ripgrep
 abrir
 esperar 10
-clicar 552 460         # Novo C++ / CMake
+clicar 555 590         # Criar projeto
 esperar 2
-clicar 660 332         # + pasta
+clicar 660 425         # C++ (CMake)
+esperar 1.5
+clicar 800 563         # Nome do projeto
+tecla ctrl+a
+digitar ola-kinein
+clicar 1092 607        # Alterar local…
+esperar 2
+clicar 1215 255        # + nova pasta
 esperar 1
 digitar projetos
 tecla Return
 esperar 1.5
-clicar 800 292         # campo do caminho
-tecla End
-digitar /projetos
-tecla Return
+clicar 1215 807        # Usar esta pasta
 esperar 1.5
-clicar 744 332         # + projeto
-esperar 1
-digitar ola-kinein
-clicar 1075 380        # Criar
+clicar 1093 806        # Criar projeto
 esperar 10
-tecla ctrl+shift+n      # Search Everywhere
+clicar 1459 61         # Escolher preset…
+esperar 1.5
+clicar 1374 96         # debug
+esperar 8
+tecla ctrl+shift+n     # Buscar em tudo
 esperar 1.5
 digitar main
 esperar 2
-foto busca-arquivo 480 285 640 150
+foto busca-arquivo 480 282 640 160
 tecla Return           # abre src/main.cpp
 esperar 3
-tecla ctrl+shift+f     # Busca no projeto
-esperar 2
-digitar Kinein
-tecla Return
-esperar 3
-foto busca-projeto 376 686 1216 240
-clicar 520 912         # README.md:3 na lista
-esperar 2
-clicar 440 115         # volta ao main.cpp pela aba
-esperar 2
 clicar 900 400
 tecla ctrl+f           # Busca no arquivo
 esperar 1
 digitar cout
 esperar 1
-foto busca-arquivo-aberto 380 90 1220 180
+foto busca-arquivo-aberto 354 50 1246 220
 tecla Escape
+tecla ctrl+shift+f     # Busca no projeto
+esperar 2
+digitar Kinein
+tecla Return
+esperar 3
+foto busca-projeto 354 676 1200 284
+clicar 500 914         # README.md:3 abre na linha
+esperar 2
 tecla ctrl+shift+n
 esperar 1.5
+digitar compilar
+esperar 2
+tecla ctrl+a
 digitar build
 esperar 2
-foto comandos 480 285 640 290
-tecla Return           # Build Project, o primeiro da lista
-esperar 8
+foto comandos 480 282 640 310
+tecla Escape

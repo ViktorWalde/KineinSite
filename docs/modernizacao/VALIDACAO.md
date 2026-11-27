@@ -116,7 +116,9 @@ disparar durante edição ou composição de texto.
 ### Internacionalização e conteúdo
 
 Conferir catálogo tipado e textos acessíveis, acesso direto às rotas,
-equivalências e fallback declarado. Verificar `lang`, títulos, descrições,
+equivalências e fallback declarado. `check:i18n` inclui
+`check-translations.mjs`: a tradução declara origem e SHA-256 e falha quando
+o capítulo português muda sem revisão da cópia. Verificar `lang`, títulos, descrições,
 canonical, Open Graph, alternates e sitemap somente para destinos reais.
 Conferir data em UTC e rastreabilidade de versões/traduções. Idioma da UI não
 comprova tradução do conteúdo editorial.
@@ -371,3 +373,50 @@ foi explícita tanto para D/polimento quanto para essa composição. Publicaçã
 usa o script existente, com os exemplos e checks obrigatórios e comparação
 dos assets da busca. Confirmar também o HTML de instalação, os links oficiais,
 a âncora de verificação e consultas reais na versão efetivamente servida.
+
+## Reprodução de F — inglês padrão e protótipo
+
+F mantém todas as suítes e as executa nas duas bases onde há diferença de
+caminho. As suítes leem `KINEIN_TEST_DIST`; a de navegação passou a fazê-lo
+também. As evidências desta rodada estão em `test-results/f-2026-11-26/`.
+Como as suítes antigas gravam em caminhos fixos, copie-os para a pasta do
+pacote ao terminar, antes de outra rodada.
+
+```bash
+npm run build                 # raiz; links e segurança leem dist/
+npm run build:pages
+CHROME_BIN=/caminho/do/chrome npm run check:browser
+CHROME_BIN=/caminho/do/chrome npm run check:experience
+ASTRO_TELEMETRY_DISABLED=1 ./node_modules/.bin/astro build --outDir test-results/f-2026-11-26/root-dist
+KINEIN_TEST_DIST=test-results/f-2026-11-26/root-dist npm run build:search
+KINEIN_TEST_DIST=test-results/f-2026-11-26/root-dist npm run check:search-index
+./node_modules/.bin/html-validate 'test-results/f-2026-11-26/root-dist/**/*.html' --max-warnings 0
+KINEIN_TEST_BASE=/ KINEIN_TEST_DIST=test-results/f-2026-11-26/root-dist npm run check:download
+KINEIN_TEST_BASE=/ KINEIN_TEST_DIST=test-results/f-2026-11-26/root-dist npm run check:search
+KINEIN_TEST_BASE=/ KINEIN_TEST_DIST=test-results/f-2026-11-26/root-dist node scripts/check-navigation-browser.mjs
+npm run check:prototype-release   # opt-in, rede; obrigatório antes de publicar F
+```
+
+Pontos a conferir além das suítes: o seletor leva à página equivalente ou à
+home do outro idioma com rótulo explícito; links de páginas inglesas para
+conteúdo português levam “(in Portuguese)” e `hreflang`; os 23 endereços
+antigos chegam a `/pt/…` sem JavaScript; a HUD fica em uma linha a partir de
+1280 px nos dois idiomas; o painel mostra o aviso de protótipo antes do botão
+e o SHA-256 do pacote; nenhuma página anuncia tradução inexistente.
+
+A prova C0 (`check:search-proof`) fixa o corpus português de 13/11 e não é
+reproduzível na árvore bilíngue sem ser refeita; reproduza-a na árvore de
+C0/D. `check:search:firefox` exige geckodriver, ausente nesta máquina na
+rodada F. Resultados e limites em [F-INGLES-PROTOTIPO.md](F-INGLES-PROTOTIPO.md).
+
+Rodada 4 de F: os mesmos comandos valem, agora também com
+`npm run check:examples` (compila e executa os estudos nas duas edições).
+As evidências ficam em `test-results/f-2026-11-26/r4/`; a base `/` foi testada
+com `KINEIN_TEST_BASE=/ KINEIN_TEST_DIST=test-results/f-2026-11-26/r4/root-dist`
+em cada uma das 12 suítes.
+
+Rodadas 2 e 3 de F: os mesmos comandos valem. Não há mais suíte do manual
+nem da release da beta; `check:search-index` passou a provar que nenhuma
+página fora dos guias declara 0.3.5. As suítes de galeria usam as abas
+internas (`#preview-tab-editor`, `#preview-tab-ambiente`) e o vídeo único em
+`#demos`; a home inglesa tem 5 blocos (`.home-topic`).

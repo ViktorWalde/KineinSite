@@ -1,58 +1,62 @@
 # Reprodução do capítulo "Primeiro projeto em C++" (scripts/capturar-tutorial.sh).
-# Coordenadas na janela de 1600x1000 da 0.3.5.
+# Coordenadas na janela de 1600x1000 do protótipo 0.4.1-dev, HOME vazia.
+# Os blocos 1 e 2 (sudo dnf/apt) não rodam aqui: as ferramentas já estão no
+# sistema de teste.
 pasta .
-bloco 1                # apt install (no ambiente de teste, já instalado)
-bloco 2                # versões
-conferir g++ (Ubuntu
-conferir cmake version 3.
+bloco 3                # versões
+conferir g++ (GCC)
+conferir cmake version
 abrir
 esperar 10
-clicar 552 460         # Novo C++ / CMake
+clicar 555 590         # Criar projeto
 esperar 2
-clicar 660 332         # + pasta
+clicar 660 425         # C++ (CMake)
+esperar 1.5
+clicar 800 563         # campo Nome do projeto
+tecla ctrl+a
+digitar ola-kinein
+clicar 1092 607        # Alterar local…
+esperar 2
+clicar 1215 255        # + nova pasta
 esperar 1
 digitar projetos
-tecla Return           # Criar
+tecla Return           # cria e seleciona projetos
 esperar 1.5
-clicar 800 292         # campo do caminho (a lista de pastas muda com o que há na HOME)
-tecla End
-digitar /projetos
-tecla Return           # Ir: entra em projetos, como os dois cliques do texto
+clicar 1215 807        # Usar esta pasta
 esperar 1.5
-clicar 744 332         # + projeto
+foto novo-projeto 440 160 720 680
+clicar 1093 806        # Criar projeto
+esperar 10
+clicar 1459 61         # Project Health: Escolher preset…
+esperar 1.5
+foto preset 345 40 1255 120
+clicar 1374 96         # debug
+esperar 8              # o configure do CMake
+clicar 105 118         # src
 esperar 1
-digitar ola-kinein
-esperar 1
-foto novo-projeto 440 220 720 345
-clicar 1075 380        # Criar
-esperar 10             # abre o projeto e roda o configure
-clicar 133 165         # src
-esperar 1
-clicar 160 189         # main.cpp
+clicar 136 142         # main.cpp
 esperar 4
-foto projeto-criado 0 40 1000 380
-tecla ctrl+alt+b       # Compilar
+foto projeto-criado 0 0 1000 330
+tecla ctrl+F9          # Compilar
 esperar 8
-foto compilado 376 690 820 140
-tecla alt+F12          # abre o terminal antes de executar
-esperar 2
-clicar 1499 61         # ▶
-esperar 4
-foto primeira-execucao 376 690 820 140
-clicar 900 500         # foco no editor
-clicar 700 246         # linha 5
+foto compilado 354 670 820 140
+clicar 1395 18         # ▶
+esperar 5
+foto primeira-execucao 354 670 820 140
+clicar 900 400         # foco no editor
+clicar 700 194         # linha 5
 tecla End Left Left Left Left Left Left Left Left Left Left
 tecla BackSpace BackSpace BackSpace BackSpace BackSpace BackSpace BackSpace BackSpace BackSpace BackSpace BackSpace BackSpace BackSpace
 digitar Olá, Kinein!
 tecla Escape
 tecla ctrl+s
 esperar 2
-tecla ctrl+alt+b       # Compilar
+tecla ctrl+F9          # Compilar
 esperar 8
-clicar 1499 61         # ▶
-esperar 4
-foto executado 376 690 820 140
+clicar 1395 18         # ▶
+esperar 5
+foto executado 354 670 820 140
 fechar
 pasta projetos/ola-kinein
-bloco 3                # o executável pelo terminal
+bloco 4                # o executável pelo terminal
 conferir Olá, Kinein!

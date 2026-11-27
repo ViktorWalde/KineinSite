@@ -1,17 +1,16 @@
 ---
 title: "Primeiro projeto em Rust"
-summary: "Crie um projeto Cargo, execute pela IDE e confira sua primeira mudança. No Rust, o ▶ compila antes de executar."
+summary: "Crie um projeto Cargo pelo protótipo, execute pela IDE e confira sua primeira mudança. No Rust, o ▶ compila antes de executar."
 order: 4
 minutes: 15
-ideVersion: "0.3.5"
-platform: "Ubuntu 24.04 x86_64, X11 (Xvfb)"
-lastTested: 2026-10-02
+ideVersion: "0.4.1-dev"
+platform: "Fedora Linux 45 x86_64, X11 (Xvfb)"
+lastTested: 2026-11-26
 status: verified
 prerequisites:
-  - "A IDE instalada pelo guia Instalar e abrir."
+  - "O protótipo instalado pelo guia Instalar e abrir."
   - "Permissão de administrador (sudo) e cerca de 1,6 GB livres na pasta pessoal para o Rust."
 references:
-  - "https://github.com/ViktorWalde/KineinVectis/blob/v0.3.5/DocsPublic/tutorial.md"
   - "https://rust-lang.github.io/rustup/"
   - "https://doc.rust-lang.org/cargo/commands/cargo-new.html"
 ---
@@ -24,20 +23,27 @@ A Kinein Vectis usa o Rust instalado no sistema. Este guia usa o **rustup**, o i
 
 ## Instale o Rust
 
-O Ubuntu 24.04 tem o rustup no gerenciador de pacotes:
+O Fedora tem o rustup no gerenciador de pacotes. Instale e rode o `rustup-init`, que baixa a versão estável mais recente; aceite a instalação padrão:
+
+```bash
+sudo dnf install rustup
+rustup-init
+```
+
+No Ubuntu e no Debian, o pacote se chama igual, mas o rustup chega sem nenhuma versão; peça a estável:
 
 ```bash
 sudo apt install rustup
+rustup default stable
 ```
 
-O rustup ainda não traz nenhuma versão do Rust. Peça a estável mais recente e o rust-analyzer:
+Abra um terminal novo e acrescente o rust-analyzer:
 
 ```bash
-rustup default stable
 rustup component add rust-analyzer
 ```
 
-Por padrão, as versões do compilador e suas ferramentas ficam em `~/.rustup`. O Cargo usa `~/.cargo` para seu cache e para programas instalados com `cargo install`. As ferramentas instaladas ocuparam cerca de 1,6 GB nesta reprodução. Confira:
+Por padrão, as versões do compilador e suas ferramentas ficam em `~/.rustup`. O Cargo usa `~/.cargo` para seu cache e para programas instalados com `cargo install`. Uma versão estável com essas ferramentas ocupa cerca de 1,6 GB. Confira:
 
 ```bash
 cargo --version
@@ -45,31 +51,25 @@ rust-analyzer --version
 cargo clippy --version
 ```
 
-Cada linha mostra uma versão. Nesta reprodução, a estável era a `1.99.0`. No perfil padrão da instalação, o **Clippy**, que a IDE usa na análise de código, vem junto; o comando acima confirma se está disponível.
+Cada linha mostra uma versão. Nesta reprodução, o Rust já estava instalado pelo rustup, na versão `1.96.1`; os comandos de instalação acima não foram executados de novo. No perfil padrão, o **Clippy**, que a IDE usa na análise de código, vem junto; o último comando confirma se está disponível.
 
-O site do Rust, em rust-lang.org, tem outro instalador do rustup; os comandos `rustup` acima valem para os dois.
+Se a IDE já estava aberta, feche e abra de novo para ela encontrar o Rust.
 
 ## Crie o projeto
 
-Guarde seus projetos em uma pasta própria. Se ainda não tiver `~/projetos`, crie pelo terminal:
+Na tela inicial, clique em **Criar projeto** e escolha **Rust (Cargo)**. Em **Nome do projeto**, digite `ola-rust`. Se a linha **Será criado em** não terminar em `projetos/ola-rust`, clique em **Alterar local…**, escolha a pasta `projetos` (ou crie com o **+**, como no capítulo de C++) e clique em **Usar esta pasta**:
 
-```bash
-mkdir -p ~/projetos
-```
-
-Na tela inicial, clique em **Novo Rust / Cargo**. Na caixa **Abrir ou criar projeto**, dê dois cliques em **projetos**, clique em **+ projeto** e digite `ola-rust`:
-
-![A caixa Abrir ou criar projeto em /home/voce/projetos com o nome ola-rust, o tipo Rust Cargo marcado e a prévia: Cargo.toml, src/main.rs e o comando cargo new --bin --vcs none ola-rust](./capturas/novo-projeto.png)
+![A caixa Criar projeto com Rust (Cargo) marcado, o ambiente automático, a edição padrão do Cargo, o nome ola-rust, o local terminando em projetos/ola-rust e a prévia com Cargo.toml, src/main.rs e o comando cargo new --bin --vcs none ola-rust](./capturas/novo-projeto.png)
 
 _No Rust, quem cria o projeto é o próprio Cargo, com o comando mostrado na prévia._
 
-Clique em **Criar**. Diferente do C++, a prévia mostra um comando: a IDE chama o `cargo new`, a ferramenta oficial do Rust para isso. O `--vcs none` diz para não criar um repositório Git.
+Clique em **Criar projeto**. Diferente do C++, a prévia mostra um comando: a IDE chama o `cargo new`, a ferramenta oficial do Rust para isso. O `--vcs none` diz para não criar um repositório Git.
 
 Abra `src` e clique em `main.rs`:
 
-![A IDE com o projeto ola-rust aberto: no alto, o nome do projeto com o tipo Cargo e, à direita, o seletor Cargo: debug; a árvore com src, .kinein, target e Cargo.toml; o main.rs no editor](./capturas/projeto-criado.png)
+![O protótipo com o projeto ola-rust aberto: no alto, o nome do projeto com o tipo Cargo e, à direita, a configuração Cargo: debug; a árvore com src, .kinein, target, Cargo.lock e Cargo.toml; o main.rs no editor](./capturas/projeto-criado.png)
 
-_O projeto Cargo recém-criado. No alto à direita, o seletor de execução mostra Cargo: debug._
+_O projeto Cargo recém-criado. No alto à direita, a configuração de execução mostra Cargo: debug._
 
 Os dois arquivos principais são:
 
@@ -78,7 +78,7 @@ Os dois arquivos principais são:
 
 ## Execute
 
-Abra antes o terminal com <kbd>Alt</kbd>+<kbd>F12</kbd>, para a aba da execução continuar visível depois que o programa terminar. Depois clique no **▶**.
+Clique no **▶**, no alto à direita.
 
 No Rust, o **▶** roda `cargo run`, que compila o que mudou e executa em seguida. A aba mostra as duas coisas:
 
@@ -98,9 +98,9 @@ No `main.rs`, troque `Hello, world!` por `Olá, Rust!`:
 
 Salve com <kbd>Ctrl</kbd>+<kbd>S</kbd> e clique no **▶** de novo. Não precisa compilar antes: o `cargo run` percebe a mudança e compila sozinho.
 
-![A segunda aba cargo run com ✓: o Cargo compila de novo e o programa imprime Olá, Rust!](./capturas/executado.png)
+![A aba cargo run com ✓ depois da segunda execução: o Cargo compila de novo e o programa imprime Olá, Rust!](./capturas/executado.png)
 
-_A segunda execução já mostra o texto novo._
+_A mesma aba recebe a segunda execução, que já mostra o texto novo._
 
 Pelo terminal, o mesmo comando faz o mesmo:
 

@@ -1,54 +1,56 @@
 # Reprodução do capítulo "Primeiro projeto em Rust" (scripts/capturar-tutorial.sh).
+# Os blocos 1 a 3 (instalar o rustup e o rust-analyzer) não rodam aqui: o
+# sistema de teste usa um Rust já instalado, sem mudar a configuração dele:
+#   RUSTUP_HOME=~/.rustup CARGO_HOME=~/.cargo \
+#   KINEIN_DEMO_PATH="$HOME/.cargo/bin:/usr/local/bin:/usr/bin:/bin" \
+#   bash scripts/capturar-tutorial.sh <AppImage> ide/primeiro-projeto-rust
 pasta .
-bloco 1                # apt install rustup (no ambiente de teste, já instalado)
-bloco 2                # toolchain estável e rust-analyzer: baixa de static.rust-lang.org
-bloco 3                # versões
+bloco 4                # versões
 conferir cargo 1.
 conferir rust-analyzer 1.
 conferir clippy 0.
 abrir
 esperar 10
-clicar 724 460         # Novo Rust / Cargo
+clicar 555 590         # Criar projeto
 esperar 2
-clicar 660 332         # + pasta (o leitor já tem ~/projetos do capítulo 2)
+clicar 800 425         # Rust (Cargo)
+esperar 1.5
+tecla ctrl+a
+digitar ola-rust
+clicar 1092 628        # Alterar local…
+esperar 2
+clicar 1215 255        # + nova pasta
 esperar 1
 digitar projetos
 tecla Return
 esperar 1.5
-clicar 800 292         # campo do caminho (a lista de pastas muda com o que há na HOME)
-tecla End
-digitar /projetos
-tecla Return           # Ir: entra em projetos, como os dois cliques do texto
+clicar 1215 807        # Usar esta pasta
 esperar 1.5
-clicar 744 332         # + projeto
+foto novo-projeto 440 180 720 640
+clicar 1093 785        # Criar projeto
+esperar 12             # cargo new
+clicar 105 94          # src
 esperar 1
-digitar ola-rust
-esperar 1
-foto novo-projeto 440 220 720 345
-clicar 1075 380        # Criar
-esperar 12
-clicar 133 141         # src
-esperar 1
-clicar 160 165         # main.rs
+clicar 130 118         # main.rs
 esperar 4
-foto projeto-criado 0 40 1000 300
-tecla alt+F12          # o terminal antes de executar
-esperar 2
-clicar 1499 61         # ▶ (cargo run)
+clicar 900 400         # tira o mouse da árvore
+esperar 0.5
+foto projeto-criado 0 0 1600 300
+clicar 1395 18         # ▶ (cargo run)
 esperar 15             # compila e roda
-foto primeira-execucao 376 690 820 150
-clicar 900 500
-clicar 700 195         # linha 2
+foto primeira-execucao 354 670 820 160
+clicar 900 400
+clicar 700 134         # linha 2
 tecla End Left Left Left
 tecla BackSpace BackSpace BackSpace BackSpace BackSpace BackSpace BackSpace BackSpace BackSpace BackSpace BackSpace BackSpace BackSpace
 digitar Olá, Rust!
 tecla Escape
 tecla ctrl+s
 esperar 2
-clicar 1499 61         # ▶ de novo, sem compilar à parte
+clicar 1395 18         # ▶ de novo, sem compilar à parte
 esperar 12
-foto executado 376 690 820 150
+foto executado 354 670 820 160
 fechar
 pasta projetos/ola-rust
-bloco 4
+bloco 5
 conferir Olá, Rust!

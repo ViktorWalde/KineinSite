@@ -1,14 +1,28 @@
 import assert from "node:assert/strict";
-import { readdir, mkdir, writeFile } from "node:fs/promises";
+import process from "node:process";
+import { readFile, readdir, mkdir, writeFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { openBrowser } from "./lib/browser.mjs";
 
 const browser = await openBrowser();
 const { send, evaluate, navigate } = browser;
 const output = "test-results/browser";
-const routes = (await readdir("dist", { recursive: true }))
-  .filter((file) => file.endsWith(".html"))
-  .map((file) => file.replace(/(?:^|\/)index\.html$/, "/").replace(/^\//, ""));
+const directory = process.env.KINEIN_TEST_DIST ?? "dist";
+const files = (await readdir(directory, { recursive: true })).filter((file) =>
+  file.endsWith(".html"),
+);
+const route = (file) =>
+  file.replace(/(?:^|\/)index\.html$/, "/").replace(/^\//, "");
+// Endereços antigos (português na raiz) são páginas de redirecionamento.
+const legacy = [];
+const routes = [];
+for (const file of files) {
+  const html = await readFile(`${directory}/${file}`, "utf8");
+  const target = /http-equiv="refresh" content="0; url=([^"]+)"/.exec(html);
+  if (target) legacy.push([route(file), target[1]]);
+  else routes.push(route(file));
+}
+assert.ok(legacy.length >= 20, "Redirecionamentos dos endereços antigos");
 await mkdir(output, { recursive: true });
 async function viewport(width) {
   await send("Emulation.setDeviceMetricsOverride", {
@@ -44,8 +58,39 @@ try {
       }
     }
   }
+  // Cada endereço antigo leva à mesma página sob /pt/, sem JavaScript.
+  const moved = (from) =>
+    from === "documentacao/previa-0-4/"
+      ? "pt/documentacao/prototipo-0-4/"
+      : `pt/${from}`;
+  for (const [from, to] of legacy) {
+    assert.equal(to, new globalThis.URL(moved(from), browser.base).pathname);
+  }
+  for (const from of ["aprender/ide/instalar/", "documentacao/", "colabore/"]) {
+    await send("Page.navigate", {
+      url: new globalThis.URL(from, browser.base).href,
+    });
+    const expected = new globalThis.URL(moved(from), browser.base).href;
+    let arrived = false;
+    for (let attempt = 0; attempt < 100 && !arrived; attempt++) {
+      await delay(50);
+      arrived = await evaluate(
+        `location.href === ${JSON.stringify(expected)} && document.readyState === 'complete'`,
+      );
+    }
+    assert.ok(arrived, `Redirecionamento: ${from}`);
+  }
+  await send("Page.navigate", {
+    url: new globalThis.URL("documentacao/previa-0-4/", browser.base).href,
+  });
+  await delay(600);
+  assert.ok(
+    (await evaluate("location.pathname")).endsWith(
+      "/pt/documentacao/prototipo-0-4/",
+    ),
+  );
   await viewport(320);
-  await navigate("colabore/");
+  await navigate("pt/colabore/");
   assert.ok(
     await evaluate(
       "[...document.querySelectorAll('.collab-section-nav a, .action-link')].every(link=>link.getBoundingClientRect().height>=44)",
@@ -148,20 +193,20 @@ try {
   await evaluate(
     "document.querySelector('.desktop-links [data-hud-group=docs] > summary').click()",
   );
-  const manualLink = await evaluate(
-    "(()=>{const box=document.querySelector('.desktop-links a[href$=\"/manual/\"]').getBoundingClientRect();return{x:box.left+box.width/2,y:box.top+box.height/2}})()",
+  const installLink = await evaluate(
+    "(()=>{const box=document.querySelector('.desktop-links a[href$=\"/learn/ide/install/\"]').getBoundingClientRect();return{x:box.left+box.width/2,y:box.top+box.height/2}})()",
   );
   for (const type of ["mousePressed", "mouseReleased"])
     await send("Input.dispatchMouseEvent", {
       type,
-      ...manualLink,
+      ...installLink,
       button: "left",
       clickCount: 1,
     });
   for (let attempt = 0; attempt < 100; attempt++) {
     if (
       await evaluate(
-        "location.pathname.endsWith('/manual/') && document.readyState==='complete' && document.documentElement.dataset.enhanced==='true'",
+        "location.pathname.endsWith('/learn/ide/install/') && document.readyState==='complete' && document.documentElement.dataset.enhanced==='true'",
       )
     )
       break;
@@ -169,9 +214,9 @@ try {
   }
   assert.ok(
     await evaluate(
-      "location.pathname.endsWith('/manual/') && document.querySelector('.desktop-links a[aria-current=page]').textContent.trim()==='Manual'",
+      "location.pathname.endsWith('/learn/ide/install/') && document.querySelector('.desktop-links a[aria-current=page]').textContent.trim()==='Install the IDE'",
     ),
-    "O clique deve abrir o manual com movimento e navegação nativa habilitados",
+    "O clique deve abrir a instalação com movimento e navegação nativa habilitados",
   );
   await delay(500);
   assert.ok(
@@ -184,12 +229,12 @@ try {
   await viewport(320);
   await send("Emulation.setScriptExecutionDisabled", { value: true });
   await send("Page.navigate", {
-    url: new globalThis.URL("colabore/regras/", browser.base).href,
+    url: new globalThis.URL("pt/colabore/regras/", browser.base).href,
   });
   for (let attempt = 0; attempt < 100; attempt++) {
     if (
       await evaluate(
-        "location.pathname.endsWith('/colabore/regras/') && document.readyState === 'complete' && Boolean(document.querySelector('#modelo-entrega'))",
+        "location.pathname.endsWith('/pt/colabore/regras/') && document.readyState === 'complete' && Boolean(document.querySelector('#modelo-entrega'))",
       )
     )
       break;

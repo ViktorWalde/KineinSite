@@ -1,0 +1,20 @@
+---
+import GuidePage from "../../features/aprender/GuidePage.astro";
+import { getGuides, type Guide } from "../../features/aprender/guides";
+
+// Traduções dos capítulos (src/content/learn), com a origem em português.
+export async function getStaticPaths() {
+  const guides = await getGuides("en-US");
+  return guides.map((guide) => ({
+    params: { slug: guide.id },
+    props: { guide, guides },
+  }));
+}
+
+interface Props {
+  guide: Guide;
+  guides: Guide[];
+}
+---
+
+<GuidePage {...Astro.props} locale="en-US" />

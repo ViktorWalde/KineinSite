@@ -1,0 +1,87 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import GuideList from "./GuideList.astro";
+import CppJourney from "./CppJourney.astro";
+import LanguageStarts from "./LanguageStarts.astro";
+import { getGuides, guideKey, sectionOf } from "./guides";
+import type { Locale } from "../../i18n/config";
+import { prototypeDownload as prototype } from "../../data/prototype";
+import "./aprender.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const guides = await getGuides(locale);
+const ideGuides = guides.filter((guide) => sectionOf(guide) === "ide");
+const dailyGuides = ideGuides.filter(
+  (guide) => !guideKey(guide).includes("primeiro-projeto-"),
+);
+const version = prototype.version;
+const t = {
+  "pt-BR": {
+    title: "Aprender",
+    description: `Guia da Kinein Vectis para iniciantes: da instalação ao primeiro projeto, cada passo reproduzido no protótipo ${version}.`,
+    kicker: "APRENDER · GUIA DA IDE",
+    h1: "Seu primeiro projeto começa aqui.",
+    lead: `Escolha um percurso e conheça a IDE na prática. Em C++, você constrói e melhora o mesmo programa ao longo das etapas. Rust e Python também têm seus próprios guias. A instalação e os primeiros projetos foram reproduzidos no protótipo ${version}, que não é o estado atual da IDE; capítulos ainda não revistos avisam no topo.`,
+    cppKicker: "UM PROJETO EM QUATRO ETAPAS",
+    cppTitle: "Do primeiro “olá” às temperaturas.",
+    cppLead: [
+      "Instale a IDE, crie ",
+      " e avance no mesmo arquivo C++. Cada etapa termina com um resultado que você consegue conferir.",
+    ],
+    daily: "Para usar a IDE no dia a dia",
+    empty: `Os primeiros capítulos estão sendo reproduzidos no protótipo ${version}.`,
+  },
+  "en-US": {
+    title: "Learn",
+    description: `The Kinein Vectis guide for beginners: from installation to your first project, every step reproduced on the ${version} prototype.`,
+    kicker: "LEARN · IDE GUIDE",
+    h1: "Your first project starts here.",
+    lead: `Pick a path and get to know the IDE hands-on. In C++, you build and improve the same program step by step. Rust and Python have their own guides too. Installation and the first projects were reproduced on the ${version} prototype, which is not the current state of the IDE; chapters not yet redone say so at the top.`,
+    cppKicker: "ONE PROJECT IN FOUR STEPS",
+    cppTitle: "From the first “hello” to temperatures.",
+    cppLead: [
+      "Install the IDE, create ",
+      " and keep working in the same C++ file. Each step ends with a result you can check.",
+    ],
+    daily: "Using the IDE day to day",
+    empty: `The first chapters are being reproduced on the ${version} prototype.`,
+  },
+}[locale];
+---
+
+<BaseLayout current="guide" title={t.title} description={t.description}>
+  <div class="learn shell">
+    <header class="learn-intro enter">
+      <p class="kicker">{t.kicker}</p>
+      <h1>{t.h1}</h1>
+      <p class="learn-intro-copy">{t.lead}</p>
+    </header>
+
+    <section class="section-surface" aria-labelledby="cpp-title">
+      <p class="kicker">{t.cppKicker}</p>
+      <h2 id="cpp-title" class="learn-heading">
+        {t.cppTitle}
+      </h2>
+      <p class="learn-intro-copy">
+        {t.cppLead[0]}
+        <code>ola-kinein</code>
+        {t.cppLead[1]}
+      </p>
+      <CppJourney />
+    </section>
+    <LanguageStarts />
+    <section
+      class="section-surface learn-reference"
+      aria-labelledby="guia-title"
+    >
+      <h2 id="guia-title" class="learn-heading">
+        {t.daily}
+      </h2>
+      <GuideList guides={dailyGuides} />
+      {ideGuides.length === 0 && <p class="learn-empty">{t.empty}</p>}
+    </section>
+  </div>
+</BaseLayout>

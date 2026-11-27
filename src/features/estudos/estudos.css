@@ -105,3 +105,9 @@
   border-top: 1px solid var(--border);
   font-weight: 700;
 }
+
+.study-shell .guide-translation {
+  margin-block: 1.5rem;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}

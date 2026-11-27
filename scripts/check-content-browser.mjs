@@ -48,41 +48,45 @@ try {
     await navigate();
     const position = await evaluate(`(() => {
       scrollTo({top:0,behavior:'instant'});
-      return {width:innerWidth,gallery:document.querySelector('#interface').getBoundingClientRect().top,status:document.querySelector('#estado').getBoundingClientRect().top,demo:document.querySelector('#desenvolvimento').getBoundingClientRect().top};
+      const top=(selector)=>document.querySelector(selector).getBoundingClientRect().top;
+      return {width:innerWidth,gallery:top('#interface'),demo:top('#demos'),start:top('#start'),status:top('#status')};
     })()`);
+    // A ordem segue os atalhos do topo: ver, experimentar, acompanhar.
     assert.ok(
-      position.gallery < position.status && position.status < position.demo,
-      "Capturas antes da apresentação e demonstração",
+      position.gallery < position.demo &&
+        position.demo < position.start &&
+        position.start < position.status,
+      "Capturas e vídeo, depois experimentar, depois o estado do projeto",
     );
     galleryPositions.push(position);
     assert.ok(
       await evaluate(
-        "document.querySelector('.gallery-versions [data-tab]').id==='gallery-beta-tab' && document.querySelector('#gallery-beta-tab').getAttribute('aria-selected')==='true' && document.querySelector('#gallery-preview-tab .version-state').textContent==='Em desenvolvimento'",
+        "document.querySelector('#gallery-preview [data-tab]').id==='preview-tab-editor' && document.querySelector('#preview-tab-editor').getAttribute('aria-selected')==='true' && !document.querySelector('#gallery-beta')",
       ),
     );
-    await evaluate("document.querySelector('#gallery-beta-tab').focus()");
+    await evaluate("document.querySelector('#preview-tab-editor').focus()");
     await key("End");
     assert.ok(
       await evaluate(
-        "document.activeElement.id==='gallery-preview-tab' && !document.querySelector('#gallery-preview').hidden",
+        "document.activeElement.id==='preview-tab-ambiente' && !document.querySelector('#preview-shot-ambiente').hidden",
       ),
     );
     await key("Home");
     assert.ok(
       await evaluate(
-        "document.activeElement.id==='gallery-beta-tab' && !document.querySelector('#gallery-beta').hidden",
+        "document.activeElement.id==='preview-tab-editor' && !document.querySelector('#preview-shot-editor').hidden",
       ),
     );
     await evaluate(
       "document.activeElement.blur();document.querySelector('#interface').scrollIntoView({block:'start',behavior:'instant'})",
     );
-    await evaluate("document.querySelector('#gallery-beta img').decode()");
+    await evaluate("document.querySelector('#gallery-preview img').decode()");
     await writeFile(
       `${output}/gallery-${width}.png`,
       await browser.screenshot(),
     );
   }
-  for (const route of ["documentacao/", "documentacao/site/"]) {
+  for (const route of ["pt/documentacao/", "pt/documentacao/site/"]) {
     await navigate(route);
     for (const textSize of ["", "200%"]) {
       await evaluate(
@@ -133,7 +137,7 @@ try {
     await viewport(390);
     await waitFor("!document.querySelector('[data-docs-outline]').open");
   }
-  await navigate("documentacao/");
+  await navigate("pt/documentacao/");
   for (const width of [390, 1440]) {
     await viewport(width);
     await evaluate("scrollTo({top:0,behavior:'instant'})");
@@ -153,7 +157,7 @@ try {
   await send("Emulation.setEmulatedMedia", {
     features: [{ name: "prefers-reduced-motion", value: "no-preference" }],
   });
-  await navigate("documentacao/");
+  await navigate("pt/documentacao/");
   await evaluate("document.querySelector('[data-docs-outline]').open=true");
   await evaluate(
     "new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))",
@@ -181,38 +185,21 @@ try {
   await send("Emulation.setEmulatedMedia", {
     features: [{ name: "prefers-reduced-motion", value: "reduce" }],
   });
-  await navigate("manual/");
-  await evaluate(
-    "document.querySelector('[data-manual-outline]').open=true;const input=document.querySelector('#manual-search');input.value='git';input.dispatchEvent(new Event('input'));input.focus()",
-  );
-  await key("Escape");
-  assert.ok(
-    await evaluate(
-      "document.querySelector('#manual-search').value==='' && document.querySelector('[data-manual-outline]').open",
-    ),
-    "Primeiro Escape limpa a busca do manual",
-  );
-  await key("Escape");
-  assert.ok(
-    await evaluate(
-      "!document.querySelector('[data-manual-outline]').open && document.activeElement.matches('[data-manual-outline] > summary')",
-    ),
-    "Segundo Escape recolhe o índice e devolve foco",
-  );
   await send("Emulation.setScriptExecutionDisabled", { value: true });
   await send("Page.navigate", { url: browser.base });
   await waitFor(
-    "document.readyState==='complete' && Boolean(document.querySelector('#gallery-beta'))",
+    "document.readyState==='complete' && Boolean(document.querySelector('#gallery-preview'))",
   );
   assert.ok(
     await evaluate(`(() => {
-    const panels=[...document.querySelectorAll('.gallery-versions > [data-tab-panel]')];
-    return panels[0].id==='gallery-beta' && panels.every(p=>p.getBoundingClientRect().height>0) && getComputedStyle(document.querySelector('#gallery-preview .gallery-version-title')).display!=='none' && document.querySelector('#gallery-preview .gallery-version-title').textContent.includes('em desenvolvimento');
+    const shots=[...document.querySelectorAll('#gallery-preview .ide-shot')];
+    const title=document.querySelector('#gallery-preview .gallery-version-title');
+    return shots.length===2 && shots.every(p=>p.getBoundingClientRect().height>0) && document.querySelector('#gallery-preview .ide-tabs').hidden && getComputedStyle(title).display!=='none' && title.textContent.includes('not the current IDE') && !document.querySelector('#gallery-beta');
   })()`),
-    "Sem JS, beta aparece primeiro e a prévia continua identificada",
+    "Sem JS, as duas capturas do protótipo aparecem, identificadas",
   );
   await send("Page.navigate", {
-    url: new globalThis.URL("documentacao/", browser.base).href,
+    url: new globalThis.URL("pt/documentacao/", browser.base).href,
   });
   await waitFor(
     "document.readyState==='complete' && Boolean(document.querySelector('[data-docs-outline]'))",
@@ -246,12 +233,11 @@ try {
         documentationWidths: [320, 390, 768, 1024, 1440],
         textSizes: ["100%", "200%"],
         checks: [
-          "Beta primeiro, inclusive sem JavaScript",
+          "Protótipo identificado, inclusive sem JavaScript",
           "Abas por teclado",
           "Índice inteiro sem rolagem horizontal",
           "Enter, Escape, foco e seção ativa",
           "Resize",
-          "Busca do manual preservada",
           "Navegação nativa sem JavaScript",
         ],
         errors: browser.errors,
@@ -261,7 +247,7 @@ try {
     ),
   );
   globalThis.console.log(
-    "Conteúdo: galeria antecipada, versões identificadas, índice responsivo, teclado, foco e alternativas sem JavaScript aprovados.",
+    "Conteúdo: ordem ver-experimentar-acompanhar, protótipo identificado, índice responsivo, teclado, foco e alternativas sem JavaScript aprovados.",
   );
 } finally {
   await browser.close();

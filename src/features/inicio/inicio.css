@@ -264,17 +264,6 @@
   color: var(--hero-accent);
 }
 
-.hero-help {
-  display: inline-block;
-  margin-block-start: var(--space-s);
-  color: var(--hero-accent);
-  font-size: var(--text-sm);
-}
-
-.hero-help:hover {
-  color: var(--hero-accent-hover);
-}
-
 /* Três atalhos em cartões separados; a grade vira uma coluna no celular. */
 .journey {
   --grid-min: 15rem;
@@ -412,5 +401,11 @@
 
   .hero-copy {
     justify-self: start;
+  }
+
+  /* Empilhados, os atalhos não precisam da altura dos cartões lado a lado. */
+  .journey a {
+    min-height: 0;
+    padding-block: var(--space-s);
   }
 }

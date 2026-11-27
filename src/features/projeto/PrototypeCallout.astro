@@ -1,0 +1,54 @@
+---
+import type { Locale } from "../../i18n/config";
+import { downloadHref, routeFor } from "../../site";
+import { prototypeDownload as prototype } from "../../data/prototype";
+import "./projeto.css";
+
+interface Props {
+  locale: Locale;
+  // Na página do protótipo, o link "sobre" apontaria para ela mesma.
+  showAbout?: boolean;
+}
+const { locale, showAbout = true } = Astro.props;
+const mebibytes = new Intl.NumberFormat(locale, {
+  maximumFractionDigits: 1,
+}).format(prototype.archive.bytes / 1024 ** 2);
+const copy = {
+  "en-US": {
+    badge: "PROTOTYPE · NOT THE CURRENT IDE",
+    title: `Try the ${prototype.version} prototype`,
+    text: "A development build of the 0.4 interface running on the old Rust core. It is not the current state of Kinein Vectis: the core it runs on is being replaced, and this build will not receive fixes. Use it to explore the interface and share what you think.",
+    facts: `${prototype.platform} · glibc ${prototype.minimumGlibc}+ · Wayland or X11 · ${mebibytes} MiB`,
+    download: "Download the prototype",
+    about: "About the prototype",
+  },
+  "pt-BR": {
+    badge: "PROTÓTIPO · NÃO É A IDE ATUAL",
+    title: `Experimente o protótipo ${prototype.version}`,
+    text: "Um build de desenvolvimento da interface 0.4 rodando sobre o antigo core em Rust. Ele não é o estado atual da Kinein Vectis: o core em que roda está sendo substituído, e este build não receberá correções. Use-o para explorar a interface e contar o que achou.",
+    facts: `${prototype.platform} · glibc ${prototype.minimumGlibc}+ · Wayland ou X11 · ${mebibytes} MiB`,
+    download: "Baixar o protótipo",
+    about: "Sobre o protótipo",
+  },
+} as const;
+const t = copy[locale];
+---
+
+<div id="prototype" class="prototype-callout card reveal">
+  <div>
+    <span class="prototype-badge">{t.badge}</span>
+    <h3>{t.title}</h3>
+    <p>{t.text}</p>
+    <p class="prototype-facts">{t.facts}</p>
+  </div>
+  <div class="status-actions">
+    <a class="button button-primary" href={downloadHref(locale)}>
+      {t.download} <span aria-hidden="true">→</span>
+    </a>
+    {showAbout && (
+      <a class="inline-link" href={routeFor("prototype", locale).href}>
+        {t.about} <span aria-hidden="true">→</span>
+      </a>
+    )}
+  </div>
+</div>

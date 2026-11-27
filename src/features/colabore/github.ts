@@ -1,5 +1,6 @@
 import { isRecord, type Repository } from "./model";
 import { repositories } from "./repositories";
+import { collaborateFor, documentLocale } from "../../i18n/collaborate";
 
 export const refreshInterval = 5 * 60_000;
 interface Snapshot {
@@ -146,11 +147,13 @@ export async function loadFeed<T>(
 }
 
 export function feedMessage(feed: Feed<unknown>): string {
-  const date = new Intl.DateTimeFormat("pt-BR", {
+  const locale = documentLocale();
+  const t = collaborateFor(locale).client;
+  const date = new Intl.DateTimeFormat(locale, {
     dateStyle: "short",
     timeStyle: "short",
   }).format(feed.updatedAt);
-  return `${feed.stale ? "GitHub indisponível. Última consulta válida" : "Consultado no GitHub"}: ${date}.${feed.truncated ? " Limite de consulta atingido; os números representam somente o recorte carregado." : ""}`;
+  return `${feed.stale ? t.stale : t.fresh}: ${date}.${feed.truncated ? t.truncated : ""}`;
 }
 
 export function autoRefresh(update: () => Promise<void>): void {

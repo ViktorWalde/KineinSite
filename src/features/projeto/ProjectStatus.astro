@@ -1,0 +1,256 @@
+---
+import type { Locale } from "../../i18n/config";
+import { formatDate } from "../../site";
+import { projectStatus as status } from "../../data/project-status";
+import "./projeto.css";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const number = new Intl.NumberFormat(locale);
+const measured = formatDate(new Date(`${status.measuredAt}T00:00:00Z`), locale);
+const reviewed = formatDate(new Date(`${status.reviewedAt}T00:00:00Z`), locale);
+const slowFile = `${number.format(status.slowFile.lines)}`;
+
+// Fatos do README da IDE (data/project-status.ts); texto nos dois idiomas.
+const copy = {
+  "en-US": {
+    kicker: "WHERE THE PROJECT STANDS",
+    title: `The core is being rewritten in ${status.cxx}.`,
+    intro:
+      "Kinein Vectis is a Linux-first IDE for embedded, systems and IoT development: a Qt Quick interface and a separate core process that reads the workspace, runs the tools and keeps the state. The 0.3 series ran on a Rust prototype core. That core is now being rebuilt from the ground up, with engineering before code, and it has no editor yet.",
+    roadmapLabel: "Milestones of the rewrite",
+    steps: [
+      {
+        label: "01 / NOW",
+        title: "Engineering base",
+        text: "CI, quality gates, architecture and requirements come before any feature code.",
+      },
+      {
+        label: "02 / NEXT",
+        title: "Core 0.1",
+        text: `The first version of the new core, tagged ${status.coreTag}. It is version 0.1 of Kinein Vectis.`,
+      },
+      {
+        label: "03 / THEN",
+        title: "Sync with the interface",
+        text: `The interface connects to the new core once levels N0 and N1 are accepted, replacing the Rust prototype (${status.rustFinalTag}).`,
+      },
+    ],
+    whyTitle: "Why rewrite",
+    whyIntro:
+      "The review of the Rust prototype found defects that come from its design, not from isolated bugs:",
+    why: [
+      "An untrusted workspace could run its own code through five paths.",
+      "The core's loop blocked, with no deadline or cancellation.",
+      `Opening a ${slowFile}-line file took up to ${status.slowFile.seconds} s.`,
+    ],
+    whyLink: "Lessons from 0.3",
+    decisionsTitle: "What the rewrite decides",
+    decisions: [
+      [
+        "The core owns the truth.",
+        "The QML interface stays, with no domain logic: it shows what the core asserts and sends your intent.",
+      ],
+      [
+        "A proven editor component.",
+        "Qt Quick TextEdit draws each keystroke at once; the core receives it as a versioned change and owns the text.",
+      ],
+      ["C and C++ first.", "Rust and Python come back once the core is solid."],
+      [
+        "Mature IDEs as the reference.",
+        "CLion first, with IntelliJ IDEA, VS Code CMake Tools, Qt Creator, VS Code and Zed.",
+      ],
+      [
+        "Trust by design.",
+        "Every external process, clangd included, starts through the core's launcher, which decides what an untrusted workspace may run.",
+      ],
+    ],
+    decisionsLink: "Read ADR-0012",
+    gateTitle: "Engineering before code.",
+    gateText: `Code enters the new core only after the maintainer closes five conditions: reliable gates and tests; a stable engineering standard and architecture; each mistake of 0.3 prevented by a rule; a bounded scope and product vision; and requirements with measured limits and acceptance tests. On ${measured}, all ${status.openConditions} were still open. Quality comes before dates: there is no deadline.`,
+    gatesCaption: `Project gates, measured on ${measured}`,
+    gateHead: ["Gate", "Planted defects rejected", "Correct forms accepted"],
+    of: "of",
+    pending: "Pending decisions",
+    source: `Source: the Kinein Vectis README on GitHub, reviewed on ${reviewed}.`,
+    readme: "Read the README",
+    newTab: "opens in a new tab",
+  },
+  "pt-BR": {
+    kicker: "ONDE O PROJETO ESTÁ",
+    title: `O core está sendo reescrito em ${status.cxx}.`,
+    intro:
+      "A Kinein Vectis é uma IDE Linux-first para desenvolvimento embarcado, de sistemas e IoT: uma interface em Qt Quick e um processo de core separado, que lê o workspace, executa as ferramentas e mantém o estado. A série 0.3 rodava sobre um core protótipo em Rust. Esse core agora está sendo reconstruído desde a base, com engenharia antes do código, e ainda não tem editor.",
+    roadmapLabel: "Marcos da reescrita",
+    steps: [
+      {
+        label: "01 / AGORA",
+        title: "Base de engenharia",
+        text: "CI, gates de qualidade, arquitetura e requisitos vêm antes de qualquer código de funcionalidade.",
+      },
+      {
+        label: "02 / DEPOIS",
+        title: "Core 0.1",
+        text: `A primeira versão do novo core, com a tag ${status.coreTag}. Ela é a versão 0.1 da Kinein Vectis.`,
+      },
+      {
+        label: "03 / EM SEGUIDA",
+        title: "Sincronia com a interface",
+        text: `A interface se conecta ao novo core quando os níveis N0 e N1 forem aceitos, substituindo o protótipo em Rust (${status.rustFinalTag}).`,
+      },
+    ],
+    whyTitle: "Por que reescrever",
+    whyIntro:
+      "A revisão do protótipo em Rust encontrou defeitos que vêm do desenho, não de bugs isolados:",
+    why: [
+      "Um workspace não confiável podia executar o próprio código por cinco caminhos.",
+      "O loop do core bloqueava, sem prazo nem cancelamento.",
+      `Abrir um arquivo de ${slowFile} linhas levava até ${status.slowFile.seconds} s.`,
+    ],
+    whyLink: "Lições da 0.3 (em inglês)",
+    decisionsTitle: "O que a reescrita decide",
+    decisions: [
+      [
+        "O core é dono da verdade.",
+        "A interface QML continua, sem lógica de domínio: mostra o que o core afirma e envia a sua intenção.",
+      ],
+      [
+        "Um editor já consolidado.",
+        "O TextEdit do Qt Quick desenha cada tecla na hora; o core a recebe como uma mudança versionada e é dono do texto.",
+      ],
+      [
+        "C e C++ primeiro.",
+        "Rust e Python voltam quando o core estiver sólido.",
+      ],
+      [
+        "IDEs maduras como referência.",
+        "CLion em primeiro lugar, com IntelliJ IDEA, VS Code CMake Tools, Qt Creator, VS Code e Zed.",
+      ],
+      [
+        "Confiança desde o desenho.",
+        "Todo processo externo, clangd incluído, começa pelo launcher do core, que decide o que um workspace não confiável pode executar.",
+      ],
+    ],
+    decisionsLink: "Ler a ADR-0012 (em inglês)",
+    gateTitle: "Engenharia antes do código.",
+    gateText: `O código só entra no novo core depois que o mantenedor fechar cinco condições: gates e testes confiáveis; padrão de engenharia e arquitetura estáveis; cada erro da 0.3 evitado por uma regra; escopo delimitado e visão de produto; e requisitos com limites medidos e testes de aceitação. Em ${measured}, as ${status.openConditions} ainda estavam abertas. A qualidade vem antes das datas: não há prazo.`,
+    gatesCaption: `Gates do projeto, medidos em ${measured}`,
+    gateHead: [
+      "Gate",
+      "Defeitos plantados recusados",
+      "Formas corretas aceitas",
+    ],
+    of: "de",
+    pending: "Decisões pendentes (em inglês)",
+    source: `Fonte: o README da Kinein Vectis no GitHub, conferido em ${reviewed}.`,
+    readme: "Ler o README (em inglês)",
+    newTab: "abre em nova aba",
+  },
+} as const;
+const t = copy[locale];
+const external = { target: "_blank", rel: "noopener noreferrer" } as const;
+---
+
+<section
+  id="status"
+  class="section shell section-surface project-status"
+  aria-labelledby="status-title"
+>
+  <div class="section-intro reveal">
+    <p class="kicker">{t.kicker}</p>
+    <h2 id="status-title">{t.title}</h2>
+    <p class="section-intro-copy">{t.intro}</p>
+  </div>
+
+  <ol
+    class="status-roadmap auto-grid reveal-children"
+    aria-label={t.roadmapLabel}
+  >
+    {t.steps.map((step, index) => (
+      <li class="card" data-current={index === 0 ? "true" : undefined}>
+        <span class="capability-step label">{step.label}</span>
+        <h3>{step.title}</h3>
+        <p>{step.text}</p>
+      </li>
+    ))}
+  </ol>
+
+  <div class="status-columns reveal-children">
+    <div class="card status-detail">
+      <h3>{t.whyTitle}</h3>
+      <p>{t.whyIntro}</p>
+      <ul>
+        {t.why.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+      <a class="inline-link" href={status.lessonsUrl} {...external}>
+        {t.whyLink} <span aria-hidden="true">↗</span>
+        <span class="visually-hidden"> — {t.newTab}</span>
+      </a>
+    </div>
+    <div class="card status-detail">
+      <h3>{t.decisionsTitle}</h3>
+      <ul>
+        {t.decisions.map(([title, text]) => (
+          <li>
+            <strong>{title}</strong> {text}
+          </li>
+        ))}
+      </ul>
+      <a class="inline-link" href={status.adrUrl} {...external}>
+        {t.decisionsLink} <span aria-hidden="true">↗</span>
+        <span class="visually-hidden"> — {t.newTab}</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="status-engineering card reveal">
+    <div>
+      <h3>{t.gateTitle}</h3>
+      <p>{t.gateText}</p>
+    </div>
+    <div class="status-gates-frame">
+      <table class="status-gates">
+        <caption>{t.gatesCaption}</caption>
+        <thead>
+          <tr>
+            {t.gateHead.map((head) => (
+              <th scope="col">{head}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {status.gates.map((gate) => (
+            <tr>
+              <th scope="row">
+                <code>{gate.id}</code>
+              </th>
+              <td>
+                {gate.defects} {t.of} {gate.defects}
+              </td>
+              <td>
+                {gate.correct} {t.of} {gate.correct}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <p class="status-source">
+    {t.source}{" "}
+    <a class="inline-link" href={status.readmeUrl} {...external}>
+      {t.readme} <span aria-hidden="true">↗</span>
+      <span class="visually-hidden"> — {t.newTab}</span>
+    </a>
+    {" · "}
+    <a class="inline-link" href={status.pendingUrl} {...external}>
+      {t.pending} <span aria-hidden="true">↗</span>
+      <span class="visually-hidden"> — {t.newTab}</span>
+    </a>
+  </p>
+</section>

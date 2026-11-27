@@ -120,16 +120,18 @@ try {
   );
   for (const file of routes) {
     const route = file.replace(/(?:^|\/)index\.html$/, "/").replace(/^\//, "");
-    await navigate(route);
     const html = await readFile(`${dist}/${file}`, "utf8");
+    // Endereços antigos só redirecionam; check-navigation-browser os cobre.
+    if (html.includes('http-equiv="refresh"')) continue;
+    await navigate(route);
     const group =
       route === "404.html"
         ? null
-        : route === ""
+        : route === "" || route === "pt/"
           ? "product"
-          : route.startsWith("colabore/")
+          : route.startsWith("pt/colabore/") || route.startsWith("community/")
             ? "community"
-            : route.startsWith("atualizacoes/")
+            : route.startsWith("pt/atualizacoes/")
               ? "updates"
               : "docs";
     const state = await evaluate(`(()=>{
@@ -141,12 +143,13 @@ try {
         open:document.querySelectorAll('.site-header details[open]').length, unique:new Set(ids).size===ids.length,
         copies:['.desktop-links','.mobile-links'].map(s=>[...document.querySelectorAll(s+' a')].map(a=>[a.dataset.hudItem,a.getAttribute('href'),a.textContent.trim()])),
         tools:[document.querySelectorAll('.appearance').length,document.querySelectorAll('.header-download').length],
-        external:items.filter(a=>a.origin!==location.origin).every(a=>a.target==='_blank'&&a.rel.includes('noopener')&&a.rel.includes('noreferrer')&&!a.hasAttribute('aria-current')&&a.textContent.includes('nova aba'))};
+        external:items.filter(a=>a.origin!==location.origin).every(a=>a.target==='_blank'&&a.rel.includes('noopener')&&a.rel.includes('noreferrer')&&!a.hasAttribute('aria-current')&&a.textContent.includes(document.documentElement.lang==='en-US'?'new tab':'nova aba'))};
     })()`);
     assert.equal(state.group, group, route);
     assert.deepEqual(state.actual, group ? state.exact : [], route);
     assert.equal(state.open, 0);
-    assert.ok(state.unique && state.external);
+    assert.ok(state.unique, `IDs repetidos: ${route}`);
+    assert.ok(state.external, `Links externos: ${route}`);
     assert.deepEqual(state.copies[0], state.copies[1]);
     assert.deepEqual(state.tools, [1, 1]);
     assert.ok(!html.includes('role="menu"'));
@@ -168,7 +171,7 @@ try {
   checks.push(
     "H1-T01/T02/T03/T08: todas as páginas, catálogo, semântica, IDs, fontes, destinos e âncoras",
   );
-  for (const route of ["404.html", "documentacao/inexistente/"]) {
+  for (const route of ["404.html", "pt/documentacao/inexistente/"]) {
     const before = browser.errors.length;
     await navigate(route);
     await is(
@@ -189,18 +192,19 @@ try {
   );
   for (const [route, hash, item] of [
     ["", "interface", "product-interface"],
-    ["", "estado", "product-status"],
-    ["", "desenvolvimento", "product-demos"],
-    ["documentacao/", "referencias", "docs-references"],
+    ["", "status", "product-status"],
+    ["pt/", "status", "product-status"],
+    ["pt/documentacao/", "referencias", "docs-references"],
+    ["docs/", "referencias", "docs-references"],
   ]) {
-    await navigate("manual/");
+    await navigate("pt/aprender/");
     await navigate(`${route}#${hash}`);
     await is(
       `document.querySelector('.desktop-links [aria-current=location]')?.dataset.hudItem===${JSON.stringify(item)} && document.activeElement.id===${JSON.stringify(hash)} && !document.querySelector('.site-header details[open]')`,
     );
   }
   await navigate("#interface");
-  await evaluate("location.hash='estado'");
+  await evaluate("location.hash='status'");
   await frame();
   await is(
     "document.querySelector('.desktop-links [aria-current=location]').dataset.hudItem==='product-status'",
@@ -211,20 +215,22 @@ try {
     "document.querySelector('.desktop-links [aria-current=location]').dataset.hudItem==='product-interface'",
   );
   await evaluate("history.forward()");
-  await waitFor("location.hash==='#estado'");
-  for (const hash of ["novidades", "inexistente"]) {
+  await waitFor("location.hash==='#status'");
+  // Seções da home fora do catálogo (o protótipo agora é uma página).
+  for (const hash of ["demos", "inexistente"]) {
     await evaluate(`location.hash=${JSON.stringify(hash)}`);
     await frame();
     await is(
       "!document.querySelector('.site-header [aria-current=location]') && document.querySelector('.desktop-links [data-current-group]').dataset.hudGroup==='product'",
     );
   }
-  await navigate("manual/#3-editor");
+  // Âncora de capítulo fora do catálogo: a página continua marcada.
+  await navigate("learn/ide/install/#check-your-computer");
   await is(
-    "!document.querySelector('.site-header [aria-current=location]') && document.querySelector('.desktop-links [aria-current=page]').dataset.hudItem==='docs-manual'",
+    "!document.querySelector('.site-header [aria-current=location]') && document.querySelector('.desktop-links [aria-current=page]').dataset.hudItem==='docs-install'",
   );
   checks.push(
-    "H1-T04/T05: chegada por hash, estados independentes, hashchange, histórico e manual",
+    "H1-T04/T05: chegada por hash, estados independentes, hashchange, histórico e capítulo",
   );
 
   for (const width of [375, 1366]) {
@@ -238,7 +244,7 @@ try {
       .map((node) => node.name?.value);
     assert.equal(
       navigationNames.filter(
-        (name) => name === "Navegação principal" || name === "Navegação móvel",
+        (name) => name === "Main navigation" || name === "Mobile navigation",
       ).length,
       1,
     );
@@ -448,11 +454,11 @@ try {
 
   const pages = [
     "",
-    "documentacao/",
-    "manual/",
-    "aprender/ide/instalar/",
-    "colabore/",
-    "atualizacoes/",
+    "pt/documentacao/",
+    "docs/prototype-0-4/",
+    "pt/aprender/ide/instalar/",
+    "pt/colabore/",
+    "pt/atualizacoes/",
     "404.html",
   ];
   for (const page of pages) {
@@ -536,8 +542,8 @@ try {
   );
   const offsets = [];
   for (const [route, target, sidebar] of [
-    ["documentacao/", "referencias", ".docs-sidebar"],
-    ["manual/", "3-editor", ".manual-sidebar"],
+    ["pt/documentacao/", "referencias", ".docs-sidebar"],
+    ["learn/ide/install/", "check-your-computer", ".docs-sidebar"],
   ])
     for (const width of widths)
       for (const size of ["", "200%"]) {
@@ -615,7 +621,7 @@ try {
     },
   );
   await viewport(375);
-  await navigate("documentacao/");
+  await navigate("pt/documentacao/");
   await activate(".mobile-navigation > summary", "Enter");
   for (const id of ["product", "docs"])
     await activate(`${mobile(id)} > summary`, "Enter");

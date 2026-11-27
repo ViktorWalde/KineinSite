@@ -6,6 +6,8 @@ for (const viewer of document.querySelectorAll<HTMLElement>(
   const zoom = dialog?.querySelector<HTMLButtonElement>("[data-image-zoom]");
   const title = dialog?.querySelector<HTMLElement>(".ide-image-toolbar p");
   if (!dialog || !stage || !zoom || !title) continue;
+  // Textos no idioma da página, vindos do componente (ImageViewer.astro).
+  const labels = dialog.dataset;
   const image = document.createElement("img");
   image.decoding = "async";
   stage.append(image);
@@ -19,20 +21,19 @@ for (const viewer of document.querySelectorAll<HTMLElement>(
     link.className = "guide-image-open";
     link.href = screenshot.src;
     link.dataset["imageOpen"] = "";
-    link.setAttribute("aria-label", "Ampliar captura do tutorial");
+    link.setAttribute("aria-label", labels["labelOpen"] ?? "");
     link.setAttribute("aria-haspopup", "dialog");
     const hint = document.createElement("span");
     hint.className = "guide-image-hint";
-    hint.textContent = "Ampliar captura ⤢";
+    hint.textContent = `${labels["labelHint"] ?? ""} ⤢`;
     screenshot.replaceWith(link);
     link.append(screenshot, hint);
   }
   let opener: HTMLElement | null = null;
   function setZoom(original: boolean): void {
     modal.classList.toggle("is-zoomed", original);
-    zoomButton.textContent = original
-      ? "Ver imagem inteira"
-      : "Tamanho original";
+    zoomButton.textContent =
+      (original ? labels["labelFit"] : labels["labelOriginal"]) ?? "";
     zoomButton.setAttribute("aria-pressed", String(original));
   }
   for (const link of viewer.querySelectorAll<HTMLAnchorElement>(
@@ -59,7 +60,9 @@ for (const viewer of document.querySelectorAll<HTMLElement>(
         link
           .closest("figure")
           ?.querySelector("figcaption")
-          ?.textContent.trim() ?? "Captura da Kinein Vectis";
+          ?.textContent.trim() ??
+        labels["labelTitle"] ??
+        "";
       setZoom(matchMedia("(max-width: 40rem)").matches);
       dialog.showModal();
       stage.scrollTo(0, 0);

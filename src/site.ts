@@ -1,31 +1,50 @@
-import { pathWithBase, publishedRoutes } from "./i18n/routing.ts";
+import type { Locale } from "./i18n/config.ts";
+import {
+  localizedPath,
+  pageFor,
+  pathWithBase,
+  resolveRoute,
+  type RouteId,
+} from "./i18n/routing.ts";
 export { formatDate } from "./i18n/utils.ts";
 
 export const repositoryUrl = "https://github.com/ViktorWalde/KineinVectis";
 
-export type SiteSection =
-  "home" | "guide" | "manual" | "docs" | "updates" | "collaborate";
+export type SiteSection = "home" | "guide" | "docs" | "updates" | "collaborate";
 
-// Versão pública atual. Ao lançar uma versão nova, troque estes dois valores e
-// acrescente a nota em src/content/atualizacoes/ (ver README, "Publicar uma
-// nota de atualização").
-export const publicVersion = "0.3.5";
-export const publicTag = "v0.3.5";
-export const installPath = publishedRoutes.install["pt-BR"];
-export const downloadPath = `${installPath}#baixar-beta` as const;
+// O site oferece só o protótipo 0.4 (src/data/prototype.ts); o core está
+// sendo reescrito em C++23 e ainda não há versão pública nova.
+export const downloadAnchor = "download";
 
 export function releaseUrlFor(tag: string): string {
   return `${repositoryUrl}/releases/tag/${tag}`;
 }
 
-export const releaseUrl = releaseUrlFor(publicTag);
-export const changelogUrl =
-  "https://github.com/ViktorWalde/KineinVectis/blob/main/CHANGELOG.md";
 export const siteRepositoryUrl = "https://github.com/ViktorWalde/KineinSite";
 export const discordUrl = "https://discord.gg/cWRkUGUmQU";
 export const ideContributionUrl = `${repositoryUrl}/blob/main/CONTRIBUTING.md`;
-export const ideRoadmapUrl = `${repositoryUrl}/blob/main/DocsPublic/roadmaps/40-estado-e-continuidade.md`;
+export const ideReadmeUrl = `${repositoryUrl}#readme`;
+export const ideRoadmapUrl = `${repositoryUrl}#the-rewrite`;
 
 export function sitePath(path: `/${string}`): string {
   return pathWithBase(path, import.meta.env.BASE_URL);
+}
+
+// Rota publicada no idioma pedido, ou no idioma disponível (isFallback).
+export function routeFor(id: RouteId, locale: Locale) {
+  return resolveRoute(id, locale, import.meta.env.BASE_URL);
+}
+
+// Página que ainda só existe em um idioma, como os capítulos em português.
+export function pathIn(locale: Locale, path: `/${string}`): string {
+  return sitePath(localizedPath(path, locale));
+}
+
+// Capítulo ou estudo no idioma pedido (a origem portuguesa sem tradução).
+export function pageHref(path: `/${string}`, locale: Locale): string {
+  return sitePath(pageFor(path, locale));
+}
+
+export function downloadHref(locale: Locale): string {
+  return `${routeFor("install", locale).href}#${downloadAnchor}`;
 }

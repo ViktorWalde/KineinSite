@@ -29,8 +29,9 @@
 # A HOME de demonstração é descartável (KINEIN_DEMO_HOME, padrão
 # /tmp/kinein-demo/home): nada toca na sua configuração. Ela é esvaziada a cada
 # capítulo, por isso o script só aceita uma pasta vazia ou criada por ele. As
-# capturas publicadas usam KINEIN_DEMO_HOME=/home/voce, o caminho que o texto
-# mostra (crie com: sudo install -d -o "$USER" /home/voce).
+# capturas publicadas usam o padrão, que aparece em caminhos como
+# /tmp/kinein-demo/home/projetos; o texto do guia avisa que, no computador de
+# quem lê, ali aparece a pasta pessoal.
 #
 # Blocos e IDE rodam com um ambiente mínimo (env -i): HOME, PATH do sistema,
 # idioma e proxy, se houver. Nada da sua sessão (tokens, variáveis do Qt)
@@ -148,8 +149,11 @@ run_chapter() {
     "QT_SCALE_FACTOR=$scale"
   )
   local name
+  # RUSTUP_HOME e CARGO_HOME, se definidos, deixam os capítulos usarem um
+  # toolchain Rust já instalado (com o bin dele no KINEIN_DEMO_PATH) sem
+  # baixar outro nem mudar a configuração de quem roda o script.
   for name in http_proxy https_proxy HTTP_PROXY HTTPS_PROXY no_proxy NO_PROXY \
-    SSL_CERT_FILE CURL_CA_BUNDLE; do
+    SSL_CERT_FILE CURL_CA_BUNDLE RUSTUP_HOME CARGO_HOME; do
     [[ -n "${!name:-}" ]] && env_vars+=("$name=${!name}")
   done
 

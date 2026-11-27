@@ -1,109 +1,160 @@
 ---
-import { downloadPath, repositoryUrl, sitePath } from "../../site";
+import { downloadHref, pageHref, repositoryUrl, routeFor } from "../../site";
+import { projectStatus } from "../../data/project-status";
+import { prototypeDownload as prototype } from "../../data/prototype";
+import PrototypeCallout from "../projeto/PrototypeCallout.astro";
+import type { Locale } from "../../i18n/config";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const english = locale === "en-US";
 const starts = [
   {
     language: "C++",
-    title: "Compile seu primeiro programa",
-    detail:
-      "Crie um projeto C++ e veja sua primeira mensagem aparecer na execução.",
-    path: "/aprender/ide/primeiro-projeto-cpp/",
+    title: english
+      ? "Build your first program"
+      : "Compile seu primeiro programa",
+    detail: english
+      ? "Create a C++ project and see your first message appear when it runs."
+      : "Crie um projeto C++ e veja sua primeira mensagem aparecer na execução.",
+    path: "/pt/aprender/ide/primeiro-projeto-cpp/",
   },
   {
     language: "Rust",
-    title: "Crie, execute e teste",
-    detail:
-      "Comece um projeto Rust com um guia que acompanha cada etapa na IDE.",
-    path: "/aprender/ide/primeiro-projeto-rust/",
+    title: english ? "Create, run and test" : "Crie, execute e teste",
+    detail: english
+      ? "Start a Rust project with a guide that follows each step in the IDE."
+      : "Comece um projeto Rust com um guia que acompanha cada etapa na IDE.",
+    path: "/pt/aprender/ide/primeiro-projeto-rust/",
   },
   {
     language: "Python",
-    title: "Coloque seu primeiro script para rodar",
-    detail:
-      "Prepare seu ambiente e coloque o primeiro programa Python para funcionar.",
-    path: "/aprender/ide/primeiro-projeto-python/",
+    title: english
+      ? "Get your first script running"
+      : "Coloque seu primeiro script para rodar",
+    detail: english
+      ? "Prepare your environment and get your first Python program working."
+      : "Prepare seu ambiente e coloque o primeiro programa Python para funcionar.",
+    path: "/pt/aprender/ide/primeiro-projeto-python/",
   },
 ] as const;
+const t = english
+  ? {
+      kicker: "WORTH A FIRST TRY",
+      title: "Start small. Discover Vectis at your own pace.",
+      intro:
+        "You don't need a big project. Download the prototype, pick a guide and run your first program. Each guide takes you from setup to result.",
+      guides: "Guides for a first project",
+      follow: "Follow the guide",
+      more: "Looking for other paths?",
+      all: "Browse all guides",
+      before: "Before you try it.",
+      q: [
+        "Is Vectis open source?",
+        "Which system can I use the prototype on?",
+        "What do I need to run my code?",
+      ],
+      license: `Yes. Kinein Vectis is free software under the GNU Affero General Public License, version 3 only (${projectStatus.license}). You can`,
+      github: "follow the project on GitHub",
+      system: `The prototype is for ${prototype.platform}, with glibc ${prototype.minimumGlibc} or newer and a Wayland or X11 session. Requirements and installation steps are in`,
+      installGuide: "the installation guide",
+      systemEnd:
+        "It is a prototype of the old core, not the current state of the IDE.",
+      tools:
+        "Besides the IDE, you need your language's tools on your system, such as a compiler or interpreter. Each project guide shows the setup and how to check that everything is ready.",
+    }
+  : {
+      kicker: "VALE UMA PRIMEIRA EXPERIÊNCIA",
+      title: "Comece pequeno. Descubra a Vectis no seu ritmo.",
+      intro:
+        "Você não precisa chegar com um grande projeto. Baixe o protótipo, escolha um guia e execute seu primeiro programa. Cada guia acompanha você do preparo ao resultado.",
+      guides: "Guias para um primeiro projeto",
+      follow: "Seguir o guia",
+      more: "Quer conhecer outros percursos?",
+      all: "Explore todos os guias",
+      before: "Antes de experimentar.",
+      q: [
+        "A Vectis é open source?",
+        "Em qual sistema posso usar o protótipo?",
+        "O que preciso para executar meu código?",
+      ],
+      license: `Sim. A Kinein Vectis é software livre sob a GNU Affero General Public License, somente versão 3 (${projectStatus.license}). Você pode`,
+      github: "acompanhar o projeto no GitHub",
+      system: `O protótipo é para ${prototype.platform}, com glibc ${prototype.minimumGlibc} ou mais nova e sessão Wayland ou X11. Os requisitos e os passos de instalação estão no`,
+      installGuide: "guia de instalação",
+      systemEnd:
+        "Ele é um protótipo do core antigo, não o estado atual da IDE.",
+      tools:
+        "Além da IDE, você precisa das ferramentas da linguagem no seu sistema, como compilador ou interpretador. O guia de cada projeto mostra a preparação necessária e como conferir se está tudo pronto.",
+    };
 ---
 
 <section
-  id="experiencia"
+  id="start"
   class="section shell section-surface"
-  aria-labelledby="experiencia-title"
+  aria-labelledby="start-title"
 >
   <div class="section-intro reveal">
-    <p class="kicker">VALE UMA PRIMEIRA EXPERIÊNCIA</p>
-    <h2 id="experiencia-title">
-      Comece pequeno. Descubra a Vectis no seu ritmo.
-    </h2>
-    <p class="section-intro-copy">
-      Você não precisa chegar com um grande projeto. Escolha um dos guias,
-      execute seu primeiro programa no computador e conheça a IDE na prática.
-      Cada caminho acompanha você do preparo ao resultado.
-    </p>
+    <p class="kicker">{t.kicker}</p>
+    <h2 id="start-title">{t.title}</h2>
+    <p class="section-intro-copy">{t.intro}</p>
   </div>
-  <div class="try-actions">
-    <a class="button button-primary" href={sitePath(downloadPath)}>
-      Baixar e instalar a IDE <span aria-hidden="true">→</span>
-    </a>
-  </div>
+  <PrototypeCallout locale={locale} />
+  <h3 class="start-guides-title">{t.guides}</h3>
   <div class="product-starts auto-grid reveal-children">
     {starts.map((start) => (
       <a
         class="product-start card card-interactive"
-        href={sitePath(start.path)}
+        href={pageHref(start.path, locale)}
       >
         <span class="label">{start.language}</span>
         <h3>{start.title}</h3>
         <p>{start.detail}</p>
         <span class="inline-link">
-          Seguir o guia de {start.language} <span aria-hidden="true">→</span>
+          {t.follow} <span aria-hidden="true">→</span>
         </span>
       </a>
     ))}
   </div>
   <p class="status-source">
-    Quer conhecer outros percursos?{" "}
-    <a class="inline-link" href={sitePath("/aprender/")}>
-      Explore todos os guias
+    {t.more}{" "}
+    <a class="inline-link" href={routeFor("guide", locale).href}>
+      {t.all}
     </a>
     .
   </p>
   <div class="product-questions">
-    <h3>Antes de experimentar.</h3>
+    <h3>{t.before}</h3>
     <details>
-      <summary>A Vectis é open source?</summary>
+      <summary>{t.q[0]}</summary>
       <p>
-        Sim. A IDE está disponível sob licença MIT ou Apache-2.0. Você pode{" "}
+        {t.license}{" "}
         <a
           class="inline-link"
           href={repositoryUrl}
           target="_blank"
           rel="noopener noreferrer"
         >
-          conhecer o projeto no GitHub <span aria-hidden="true">↗</span>
+          {t.github} <span aria-hidden="true">↗</span>
         </a>
         .
       </p>
     </details>
     <details>
-      <summary>Em qual sistema posso usar este beta?</summary>
+      <summary>{t.q[1]}</summary>
       <p>
-        O beta disponível aqui é para Linux x86_64. Os requisitos e os passos de
-        instalação estão no{" "}
-        <a class="inline-link" href={sitePath("/aprender/ide/instalar/")}>
-          guia de instalação
+        {t.system}{" "}
+        <a class="inline-link" href={downloadHref(locale)}>
+          {t.installGuide}
         </a>
-        . As demonstrações da prévia 0.4 mostram uma versão ainda em
-        desenvolvimento.
+        . {t.systemEnd}
       </p>
     </details>
     <details>
-      <summary>O que preciso para executar meu código?</summary>
-      <p>
-        Além da IDE, você precisa das ferramentas da linguagem no seu sistema,
-        como compilador ou interpretador. O guia de cada projeto mostra a
-        preparação necessária e como conferir se está tudo pronto.
-      </p>
+      <summary>{t.q[2]}</summary>
+      <p>{t.tools}</p>
     </details>
   </div>
 </section>

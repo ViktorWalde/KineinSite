@@ -1,18 +1,17 @@
 ---
 title: "Primeiro projeto em Python"
-summary: "Crie um projeto Python pela IDE, dê a ele um ambiente próprio (.venv), execute e rode os testes com o pytest."
+summary: "Crie um projeto Python pelo protótipo, dê a ele um ambiente próprio (.venv) com o uv, execute e rode os testes com o pytest."
 order: 5
 minutes: 15
-ideVersion: "0.3.5"
-platform: "Ubuntu 24.04 x86_64, X11 (Xvfb)"
-lastTested: 2026-10-02
+ideVersion: "0.4.1-dev"
+platform: "Fedora Linux 45 x86_64, X11 (Xvfb)"
+lastTested: 2026-11-26
 status: verified
 prerequisites:
-  - "A IDE instalada pelo guia Instalar e abrir."
+  - "O protótipo instalado pelo guia Instalar e abrir."
   - "Permissão de administrador (sudo) para instalar pacotes."
 references:
-  - "https://github.com/ViktorWalde/KineinVectis/blob/v0.3.5/DocsPublic/manual.md"
-  - "https://docs.python.org/3/library/venv.html"
+  - "https://docs.astral.sh/uv/"
   - "https://docs.basedpyright.com/"
   - "https://docs.pytest.org/"
 ---
@@ -21,98 +20,106 @@ references:
 >
 > **Pense antes de seguir:** Em qual Python o pytest deve ser instalado?
 
-O Ubuntu 24.04 já vem com o Python 3.12. Neste capítulo você instala o que a Kinein Vectis usa em volta dele, cria um projeto, dá a ele um ambiente próprio e roda o programa e os testes.
+O Fedora já vem com o Python 3. Neste capítulo você instala o que a Kinein Vectis usa em volta dele, cria um projeto, dá a ele um ambiente próprio e roda o programa e os testes.
 
 ## Instale o que falta
 
+A IDE usa o **uv** para criar o ambiente de cada projeto e instalar pacotes nele. No Fedora, ele está no gerenciador de pacotes:
+
 ```bash
-sudo apt install python3-venv pipx
-pipx install basedpyright
+sudo dnf install uv
 ```
 
-- `python3-venv` instala o suporte para criar ambientes isolados com `python3 -m venv`. Neste guia, o ambiente fica na pasta `.venv` do projeto.
-- `pipx` instala programas escritos em Python sem misturá-los com o Python do sistema.
-- `basedpyright` é o servidor de linguagem do Python: o autocompletar e os avisos da IDE.
+No Ubuntu e no Debian, instale pelo `pipx`, que instala programas escritos em Python sem misturá-los com o Python do sistema:
+
+```bash
+sudo apt install pipx
+pipx install uv
+```
+
+Depois, instale o **basedpyright**, o servidor de linguagem do Python, que dá o autocompletar e os avisos da IDE. O `uv tool` instala programas na sua pasta pessoal, sem `sudo`:
+
+```bash
+uv tool install basedpyright
+```
 
 Confira:
 
 ```bash
 python3 --version
+uv --version
 basedpyright --version
 ```
 
-Nesta reprodução, a primeira linha foi `Python 3.12.3`; a sua pode mostrar outra atualização do Python 3.12. A segunda mostra a versão do basedpyright. Se o terminal não encontrar o `basedpyright`, rode `pipx ensurepath` e abra um terminal novo.
+Cada linha mostra uma versão. Nesta reprodução, apareceram `Python 3.15.2` e `uv 0.13.7`. Se o terminal não encontrar o `basedpyright`, rode `uv tool update-shell` e abra um terminal novo.
+
+Se a IDE já estava aberta, feche e abra de novo para ela encontrar as ferramentas novas.
 
 ## Crie o projeto
 
-Se ainda não tiver uma pasta para os projetos, crie pelo terminal:
+Na tela inicial, clique em **Criar projeto**, escolha **Python** e digite `ola-python` em **Nome do projeto**. Se a linha **Será criado em** não terminar em `projetos/ola-python`, use **Alterar local…** para escolher a pasta `projetos`, como no capítulo de C++:
 
-```bash
-mkdir -p ~/projetos
-```
+![A caixa Criar projeto com Python marcado, a descrição pyproject.toml — PEP 621, pytest e ruff; o .venv é um clique depois, o nome ola-python, o local terminando em projetos/ola-python e a prévia com pyproject.toml, main.py, o pacote ola_python, tests/test_main.py, .gitignore e README.md](./capturas/novo-projeto.png)
 
-A tela inicial não tem um botão de Python. Use **Abrir workspace**, ou <kbd>Ctrl</kbd>+<kbd>O</kbd>. Na caixa, entre em **projetos**, clique em **+ projeto**, digite `ola-python` e marque o tipo **Python**:
+_O projeto Python é gerado pela própria IDE._
 
-![A caixa Abrir ou criar projeto em /home/voce/projetos com o nome ola-python e o tipo Python marcado; a prévia lista pyproject.toml, main.py, o pacote ola_python, tests/test_main.py, .gitignore e README.md](./capturas/novo-projeto.png)
-
-_O projeto Python, também gerado pela própria IDE._
-
-Clique em **Criar**. O projeto vem com:
+Clique em **Criar projeto**. O projeto vem com:
 
 - `main.py`: o programa, que o **▶** executa.
-- `ola_python/`: o pacote com a função `saudacao`, que o `main.py` usa.
+- `ola_python/`: o pacote com a função `greet`, que o `main.py` usa.
 - `tests/test_main.py`: um teste para essa função.
-- `pyproject.toml`: o nome do projeto, a versão mínima do Python e o pytest como ferramenta de desenvolvimento.
+- `pyproject.toml`: o nome e a versão do projeto, o pytest como ferramenta de desenvolvimento e as regras do pytest e do Ruff.
 
 ## Dê ao projeto um ambiente próprio
 
-Abra o `main.py`. No pé da janela, a barra de status mostra qual Python o projeto está usando:
+Abra o `main.py`. No alto, ao lado do nome do projeto, a IDE mostra qual Python o projeto está usando, e a faixa **Project Health** avisa:
 
-![A barra de status com contexto: python · sistema · 3.12.3 e, em amarelo, python: sistema · 3.12.3 com um sinal de aviso](./capturas/python-sistema.png)
+![O cabeçalho com o seletor sistema · 3.15.2 e um sinal de aviso, e a faixa Project Health: o projeto usa o Python do SISTEMA: crie um ambiente próprio (.venv) com o uv, com o botão Criar .venv com uv](./capturas/python-sistema.png)
 
-_Sem ambiente próprio, a IDE usa o Python do sistema e avisa em amarelo._
+_Sem ambiente próprio, a IDE usa o Python do sistema e avisa._
 
-O aviso tem motivo: instalar pacotes no Python do sistema pode quebrar programas do próprio Ubuntu. Cada projeto deve ter o seu ambiente, a pasta `.venv`. Num terminal, o da IDE (<kbd>Alt</kbd>+<kbd>F12</kbd>) ou qualquer outro, crie:
+O aviso tem motivo: instalar pacotes no Python do sistema pode quebrar programas do próprio Fedora. Cada projeto deve ter o seu ambiente, a pasta `.venv`. Clique em **Criar .venv com uv**. A IDE roda `uv venv .venv`, e o trabalho aparece na aba **Jobs**:
 
-```bash
-cd ~/projetos/ola-python
-python3 -m venv .venv
-```
+![A aba Jobs com Indexar o projeto, Criar ambiente Python (uv venv .venv) com sucesso e Reler o contexto de compilador](./capturas/venv-job.png)
 
-> **Na 0.3.5, reabra o projeto.** A prévia do projeto fala em criar o `.venv` com um clique, mas esse botão não aparece em projetos só de Python nesta versão. E a IDE só percebe o `.venv` novo quando o projeto é aberto de novo: clique na seta ao lado do nome do projeto, escolha **Fechar workspace** e abra o **ola-python** pelos recentes.
+_O comando que a IDE rodou fica registrado no Jobs._
 
-Depois de reabrir, a barra mostra o ambiente do projeto:
+Em seguida, o seletor passa a mostrar o ambiente do projeto, sem aviso:
 
-![A barra de status com contexto: python · .venv · 3.12.3 e python: .venv · 3.12.3, sem aviso](./capturas/python-venv.png)
+![O cabeçalho com o projeto ola-python e o seletor .venv · 3.15.2](./capturas/python-venv.png)
 
 _Agora o projeto usa o Python do .venv._
 
 ## Execute
 
-Abra o terminal com <kbd>Alt</kbd>+<kbd>F12</kbd> e clique no **▶**. A IDE roda o `main.py` com o Python do `.venv`:
+Clique no **▶**. A IDE roda o `main.py` com o Python do `.venv`, numa aba do Terminal:
 
-![O Terminal com a aba python 'main.py' marcada com ✓ e a saída Ola, mundo!](./capturas/executado.png)
+![O Terminal com a aba python 'main.py' marcada com ✓ e a saída Olá, mundo!](./capturas/executado.png)
 
 _A aba da execução leva o comando no nome._
 
+O **▶** laranja que aparece ao lado do `main.py` na árvore faz o mesmo.
+
 ## Rode os testes
 
-Aperte <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F9</kbd>, ou use **Build → Testes**. Na primeira vez, a aba **Testes** explica por que não rodou e qual é o comando:
+Aperte <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F9</kbd>, ou clique no martelo e escolha **Testes**. Na primeira vez, a IDE explica por que não rodou e qual é o comando:
 
-![A aba Testes com a mensagem pytest ausente: instale-o NO ambiente do projeto, sugerindo .venv/bin/python -m pip install pytest, e a saída No module named pytest](./capturas/testes-sem-pytest.png)
+![A aba Testes com a mensagem não rodou: pytest ausente: instale-o NO ambiente do projeto, sugerindo uv add --dev pytest ou .venv/bin/python -m pip install pytest, e embaixo o comando .venv/bin/python -m pytest -v com No module named pytest](./capturas/testes-sem-pytest.png)
 
 _O pytest precisa estar no ambiente do projeto, não no sistema._
 
-Instale o pytest no `.venv`, com o comando que a IDE sugeriu:
+A mensagem sugere dois comandos. O `uv add --dev pytest` também registra o pytest no `pyproject.toml`. O segundo não serve aqui: o `.venv` criado pelo uv não traz o `pip`.
+
+Instale o pytest no `.venv` com o uv. Dentro da pasta do projeto, o `uv pip` encontra o `.venv` sozinho:
 
 ```bash
 cd ~/projetos/ola-python
-.venv/bin/python -m pip install pytest
+uv pip install pytest
 ```
 
 Rode os testes de novo (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F9</kbd>):
 
-![A aba Testes depois de instalar o pytest: passou: 1, falhou: 0, ignorado: 0, o caso tests/test_main.py::test_saudacao em verde e, embaixo, o início da saída do pytest](./capturas/testes.png)
+![A aba Testes 1/1 depois de instalar o pytest: passou: 1, falhou: 0, ignorado: 0, o caso tests/test_main.py::test_greet em verde e, embaixo, o início da saída do pytest](./capturas/testes.png)
 
 _A aba mostra cada caso com o resultado, e a contagem aparece também no nome da aba._
 
@@ -131,12 +138,12 @@ Sem reler as etapas, responda:
 
 1. Em qual Python o pytest deve ser instalado?
 2. Como conferir se a IDE reconheceu o .venv?
-3. O que fazer se a aba Testes disser que pytest está ausente?
+3. O que fazer se a IDE disser que o pytest está ausente?
 
 <details>
 <summary>Conferir seu raciocínio</summary>
 
-Instale pytest no .venv do projeto, usando .venv/bin/python -m pip install pytest. Na 0.3.5, reabra o workspace depois de criar o ambiente e confira a barra de status. Rode os testes de novo e leia o resultado de cada caso.
+Instale o pytest no .venv do projeto, com `uv pip install pytest` dentro da pasta do projeto. O seletor ao lado do nome do projeto mostra `.venv` quando a IDE reconhece o ambiente. Depois de instalar, rode os testes de novo e leia o resultado de cada caso.
 
 </details>
 

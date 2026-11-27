@@ -1,18 +1,20 @@
 # Reprodução do capítulo "Instalar e abrir" (scripts/capturar-tutorial.sh).
-# Os blocos são os ```bash do index.md, na ordem.
+# Os blocos são os ```bash do index.md, na ordem. Enquanto a pre-release não
+# existir, rode com um curl substituto no KINEIN_DEMO_PATH que atenda só a URL
+# do pacote com a cópia local conferida pelo SHA-256 (ver F-INGLES-PROTOTIPO.md).
 pasta .
 bloco 1                # uname e glibc
 conferir x86_64
-bloco 2                # baixa e extrai o KV0.3.zip da release
-conferir KV0.3/Kinein-Vectis-0.3.5-x86_64.AppImage
+bloco 2                # baixa e extrai o Prototipo0.4.zip
+conferir dist/Kinein-Vectis-0.4.1-dev.h4b2b4m-x86_64.AppImage
 bloco 3                # sha256sum -c
-conferir Kinein-Vectis-0.3.5-x86_64.AppImage: OK
+conferir Kinein-Vectis-0.4.1-dev.h4b2b4m-x86_64.AppImage: OK
 bloco 4                # instalador
 conferir ==> atalho instalado/atualizado
 conferir ==> comando curto:
-bloco 5                # kinein --version
-conferir kinein-vectis 0.3.5
+bloco 5                # kinein-dev --version
+conferir kinein-vectis 0.4.1-dev.h4b2b4m
 abrir
 esperar 12
-foto tela-inicial 430 320 800 430   # o painel central, sem o vazio em volta
+foto tela-inicial 420 240 760 530   # o painel central, sem o vazio em volta
 fechar

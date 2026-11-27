@@ -37,7 +37,20 @@ try {
   await send("Emulation.setEmulatedMedia", {
     features: [{ name: "prefers-reduced-motion", value: "reduce" }],
   });
-  await navigate();
+  // O destaque é um bloco visual, mas o título continua uma frase só, com
+  // espaços, para leitor de tela e cópia.
+  for (const [route, title] of [
+    ["pt/", "Dê vida à sua próxima ideia."],
+    ["", "Where your next idea takes shape."],
+  ]) {
+    await navigate(route);
+    assert.equal(
+      await evaluate(
+        "document.querySelector('#hero-title').textContent.replace(/\\s+/g,' ').trim()",
+      ),
+      title,
+    );
+  }
   await evaluate(
     "document.fonts.ready;document.querySelector('.hero-capture img').decode()",
   );
@@ -56,7 +69,10 @@ try {
         assert.ok(Math.abs(state.ratio - 1.6) < 0.02);
         assert.equal(state.priority, "high");
         assert.equal(state.loading, "eager");
-        assert.ok(state.caption.includes("0.3.5") && state.cta.length === 2);
+        // O hero mostra a interface do protótipo para download, identificada.
+        assert.ok(
+          state.caption.includes("Prototype 0.4") && state.cta.length === 2,
+        );
         cases.push({ width, theme, text: text || "100%", ...state });
         if (!text && (theme === "dark" || width === 1366))
           await writeFile(
@@ -84,7 +100,7 @@ try {
   );
   assert.ok(
     await evaluate(
-      "document.querySelector('.hero-capture img').naturalWidth>0 && document.querySelector('.hero-capture figcaption').textContent.includes('captura real')",
+      "document.querySelector('.hero-capture img').naturalWidth>0 && document.querySelector('.hero-capture figcaption').textContent.includes('real screenshot')",
     ),
   );
   await evaluate("document.querySelector('.hero-capture-open').focus()");
@@ -101,6 +117,7 @@ try {
       {
         cases,
         checks: [
+          "Título do hero como frase única nos dois idiomas",
           "Captura real, origem e versão",
           "36 cenários em seis larguras, texto ampliado e três temas",
           "Ampliação nativa, Escape e retorno de foco",

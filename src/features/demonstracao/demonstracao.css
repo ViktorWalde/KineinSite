@@ -30,18 +30,10 @@
   font-size: var(--text-sm);
 }
 
-.demo-comparison,
 .demo-video {
   width: min(100%, 64rem, 104svh);
-  margin-inline: auto;
-}
-
-.demo-video {
   margin-block: var(--space-l) 0;
-}
-
-.demo-panel .demo-video {
-  margin-block-start: 0;
+  margin-inline: auto;
 }
 
 .demo-video video {

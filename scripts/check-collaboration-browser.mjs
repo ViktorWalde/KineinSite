@@ -58,7 +58,7 @@ try {
   await send("Emulation.setEmulatedMedia", {
     features: [{ name: "prefers-reduced-motion", value: "reduce" }],
   });
-  await navigate("colabore/");
+  await navigate("pt/colabore/");
   await waitFor(
     "document.querySelectorAll('.task-card').length === 4 && document.querySelectorAll('.contributor-card').length === 1",
   );
@@ -211,7 +211,7 @@ try {
   await send("Page.addScriptToEvaluateOnNewDocument", {
     source: `window.__collab.mode='fail'; window.__collab.offset=600000;`,
   });
-  await navigate("colabore/");
+  await navigate("pt/colabore/");
   await waitFor(
     "document.querySelector('[data-task-sync]').textContent.includes('Última consulta válida')",
   );
@@ -223,7 +223,7 @@ try {
     Object.keys(cached).some((key) => key.includes("kinein:colabore:v1:")),
   );
   await evaluate("sessionStorage.clear()");
-  await navigate("colabore/");
+  await navigate("pt/colabore/");
   await waitFor(
     "document.querySelector('[data-task-sync]').textContent.includes('Não foi possível')",
   );
@@ -261,7 +261,7 @@ try {
     requestCount,
     "Respeitar Retry-After",
   );
-  await navigate("colabore/regras/");
+  await navigate("pt/colabore/regras/");
   assert.equal(
     await evaluate("document.querySelectorAll('.contribution-section').length"),
     11,
@@ -297,7 +297,7 @@ try {
     ),
   );
   await evaluate("navigator.clipboard.writeText=window.__originalClipboard");
-  await navigate("colabore/");
+  await navigate("pt/colabore/");
   const proposals = await evaluate(
     "[...document.querySelectorAll('.collab-way > a')].map(link=>{const url=new URL(link.href);return {host:url.hostname,body:url.searchParams.get('body'),labels:url.searchParams.has('labels')}})",
   );
@@ -310,10 +310,41 @@ try {
         !proposal.labels,
     ),
   );
+  // A mesma página em inglês: colunas, textos do script, datas e propostas.
+  // Aqui a API simulada já responde com falha: a mensagem também é inglesa.
+  await navigate("community/");
+  await waitFor(
+    "document.querySelector('[data-task-sync]').textContent.startsWith(\"The tasks couldn't be loaded\")",
+  );
+  await evaluate(
+    "window.__collab.mode='success'; window.__collab.offset += 61000; document.querySelector('[data-task-refresh]').disabled=false; document.querySelector('[data-task-refresh]').click()",
+  );
+  await waitFor("document.querySelectorAll('.task-card').length === 4");
+  const english = await evaluate(`({
+    lang:document.documentElement.lang,
+    columns:[...document.querySelectorAll('.task-column h3')].map(h=>h.textContent.replace(/\\s+/g,' ').trim()),
+    action:document.querySelector('.task-action')?.textContent,
+    results:document.querySelector('[data-task-results]').textContent,
+    sync:document.querySelector('[data-task-sync]').textContent,
+    first:document.querySelector('.task-label-first')?.textContent,
+    proposals:[...document.querySelectorAll('.collab-way > a')].map(a=>new URL(a.href).searchParams.get('body')),
+  })`);
+  assert.equal(english.lang, "en-US");
+  assert.deepEqual(english.columns, ["○ Open", "◐ In progress", "✓ Done"]);
+  assert.equal(english.action, "View task on GitHub ↗");
+  assert.equal(english.results, "4 tasks found.");
+  assert.match(english.sync, /^(?:Checked on GitHub|GitHub unavailable)/);
+  assert.equal(english.first, "Good first contribution");
+  assert.equal(english.proposals.length, 4);
+  assert.ok(
+    english.proposals.every(
+      (body) => body.includes("main track") && !body.includes("trilha"),
+    ),
+  );
   await navigate();
   assert.ok(
     await evaluate(
-      "document.querySelector('#gallery-beta-tab').getAttribute('aria-selected') === 'true' && document.querySelector('#compare-beta-tab').getAttribute('aria-selected') === 'true' && !document.querySelector('#gallery-beta').hidden && document.querySelector('#gallery-preview').hidden",
+      "document.querySelector('#preview-tab-editor').getAttribute('aria-selected') === 'true' && !document.querySelector('#gallery-preview').hidden && !document.querySelector('#gallery-beta') && document.querySelectorAll('video').length === 1",
     ),
   );
   for (const width of [320, 768, 1440]) {
@@ -388,7 +419,7 @@ try {
           "Limpeza de filtros e recuperação da busca",
           "Propostas com escopo independente e sem labels automáticas",
           "Menu móvel com teclado e Escape",
-          "Beta público como versão inicial",
+          "Protótipo para download como versão inicial",
           "Cópia do modelo e alternativa sem permissão",
           "Atualização preserva cartões, descrição e foco",
         ],

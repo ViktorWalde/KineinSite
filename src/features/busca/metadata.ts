@@ -1,13 +1,7 @@
 import type { SiteSection } from "../../site";
 
 export type SearchType =
-  | "produto"
-  | "guia"
-  | "estudo"
-  | "manual"
-  | "atualizacao"
-  | "documentacao"
-  | "comunidade";
+  "produto" | "guia" | "estudo" | "atualizacao" | "documentacao" | "comunidade";
 export interface SearchMetadata {
   type?: SearchType;
   version?: string;
@@ -19,7 +13,6 @@ export interface SearchMetadata {
 const types: Record<SiteSection, SearchType> = {
   home: "produto",
   guide: "guia",
-  manual: "manual",
   updates: "atualizacao",
   docs: "documentacao",
   collaborate: "comunidade",

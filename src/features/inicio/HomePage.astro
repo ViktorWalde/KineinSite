@@ -1,0 +1,124 @@
+---
+import { getImage } from "astro:assets";
+import wallpaperSource from "../../../assets/backgrounds/wallpaper-site.png";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import FlowField from "../flow/FlowField.astro";
+import FocusAreas from "./FocusAreas.astro";
+import IdePreview from "./IdePreview.astro";
+import HeroCapture from "./HeroCapture.astro";
+import FirstTry from "./FirstTry.astro";
+import CollaborationInvite from "./CollaborationInvite.astro";
+import ProjectStatus from "../projeto/ProjectStatus.astro";
+import LatestUpdate from "../atualizacoes/LatestUpdate.astro";
+import "./inicio.css";
+import "./background.css";
+import "./secoes.css";
+import "./hero-product.css";
+import { downloadHref } from "../../site";
+import { prototypeDownload as prototype } from "../../data/prototype";
+import { homeCopy } from "../../i18n/home";
+import type { Locale } from "../../i18n/config";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+// A arte é decorativa; a captura real tem a prioridade de rede do hero.
+// As dimensões vêm do resultado, nunca de wallpaperSource.width: ler uma
+// propriedade da imagem importada faz o Astro publicar o PNG original (2 MB)
+// junto, sem nenhuma página usá-lo.
+const wallpaper = await getImage({
+  src: wallpaperSource,
+  format: "webp",
+  quality: 76,
+  widths: [768, 1280, 1672],
+  sizes: "100vw",
+});
+const t = homeCopy(prototype)[locale];
+---
+
+<BaseLayout current="home" title={t.title} description={t.description}>
+  <section class="hero hero-product" aria-labelledby="hero-title">
+    <div class="hero-media" aria-hidden="true">
+      <img
+        class="hero-bg"
+        src={wallpaper.src}
+        srcset={wallpaper.srcSet.attribute}
+        sizes="100vw"
+        width={wallpaper.attributes["width"]}
+        height={wallpaper.attributes["height"]}
+        alt=""
+        fetchpriority="low"
+        decoding="async"
+      />
+      <div class="hero-shine"></div>
+    </div>
+    <div class="shell hero-layout">
+      <div class="hero-copy enter">
+        <p class="hero-overline">
+          <span aria-hidden="true">∭</span> KINEIN VECTIS · OPEN SOURCE
+        </p>
+        <h1 id="hero-title">
+          {t.h1[0]} <em>{t.h1[1]}</em> {t.h1[2]}
+        </h1>
+        <p class="hero-lead">{t.lead}</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href={downloadHref(locale)}>
+            {t.try} <span aria-hidden="true">→</span>
+          </a>
+          <a class="button button-quiet" href="#status">
+            {t.status}
+          </a>
+        </div>
+        <p class="hero-meta">{t.meta}</p>
+      </div>
+      <HeroCapture locale={locale} />
+    </div>
+  </section>
+
+  <div class="home-flow">
+    <div class="home-topic">
+      <nav class="journey shell auto-grid reveal" aria-label={t.quick}>
+        {t.journeys.map(([href, label, title, arrow]) => (
+          <a class="card card-interactive" href={href}>
+            <span class="journey-label label">{label}</span>
+            <strong>{title}</strong>
+            <span class="journey-arrow" aria-hidden="true">
+              {arrow}
+            </span>
+          </a>
+        ))}
+      </nav>
+      <FlowField placement="intro" />
+      <IdePreview locale={locale} />
+    </div>
+
+    <!-- A ordem segue os atalhos do topo: ver, experimentar, acompanhar. -->
+    <div class="home-topic">
+      <FlowField />
+      <FirstTry locale={locale} />
+    </div>
+
+    <div class="home-topic">
+      <FlowField />
+      <ProjectStatus locale={locale} />
+    </div>
+
+    <div class="home-topic">
+      <FlowField />
+      <FocusAreas locale={locale} />
+    </div>
+
+    {locale === "pt-BR" && (
+      <div class="home-topic">
+        <FlowField />
+        <LatestUpdate />
+      </div>
+    )}
+
+    <div class="home-topic">
+      <FlowField />
+      <CollaborationInvite locale={locale} />
+    </div>
+  </div>
+</BaseLayout>

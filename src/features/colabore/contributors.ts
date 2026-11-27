@@ -2,6 +2,9 @@ import { autoRefresh, feedMessage, loadFeed } from "./github";
 import { mergeContributors, parseContributors } from "./model";
 import { contributorCard } from "./render";
 import { updateList } from "../../scripts/motion";
+import { collaborateFor, documentLocale } from "../../i18n/collaborate";
+
+const t = collaborateFor(documentLocale()).client;
 
 const root = document.querySelector<HTMLElement>("[data-contributors]");
 if (root) {
@@ -19,11 +22,9 @@ if (root) {
       const people = mergeContributors(feed.items);
       if (list) updateList(list, people.map(contributorCard));
       if (status)
-        status.textContent = `${feedMessage(feed)}${people.length ? "" : " Os créditos aparecerão quando o GitHub registrar contribuições elegíveis."}`;
+        status.textContent = `${feedMessage(feed)}${people.length ? "" : t.creditsLater}`;
     } catch {
-      if (status)
-        status.textContent =
-          "Os créditos não puderam ser consultados agora. Veja as pessoas que contribuíram nos links dos projetos abaixo.";
+      if (status) status.textContent = t.creditsFailed;
     } finally {
       busy = false;
       list?.setAttribute("aria-busy", "false");

@@ -2,6 +2,10 @@ import { autoRefresh, feedMessage, loadFeed } from "./github";
 import { columns, normalize, parseTasks, type Task } from "./model";
 import { taskCard } from "./render";
 import { updateList } from "../../scripts/motion";
+import { collaborateFor, documentLocale } from "../../i18n/collaborate";
+
+const copy = collaborateFor(documentLocale());
+const t = copy.client;
 
 const root = document.querySelector<HTMLElement>("[data-task-board]");
 if (root) {
@@ -24,7 +28,7 @@ if (root) {
   const more = document.createElement("button");
   more.type = "button";
   more.className = "button button-quiet task-more";
-  more.textContent = "Mostrar mais tarefas";
+  more.textContent = t.more;
   more.hidden = true;
   board?.after(more);
   function render(): void {
@@ -71,8 +75,8 @@ if (root) {
         empty.className = "task-empty";
         empty.textContent =
           tasks.length && hasFilters
-            ? "Nenhuma tarefa por aqui com esses filtros. Tente outro termo ou limpe a busca."
-            : column.empty;
+            ? t.filtered
+            : copy.board.columns[column.id].empty;
         updateList(list, [empty]);
       }
       hasMore ||= selected.length > visibleLimit;
@@ -81,8 +85,8 @@ if (root) {
     if (results) {
       results.hidden = false;
       const message = tasks.length
-        ? `${String(filtered.length)} ${filtered.length === 1 ? "tarefa encontrada" : "tarefas encontradas"}${hasFilters ? ` de ${String(tasks.length)} no quadro` : ""}.`
-        : "As oportunidades aparecem após a revisão do mantenedor. Enquanto isso, conheça as formas de ajudar ou proponha uma contribuição pequena.";
+        ? `${t.found(filtered.length)}${hasFilters ? t.ofTotal(tasks.length) : ""}.`
+        : t.none;
       if (results.textContent !== message) results.textContent = message;
     }
   }
@@ -110,8 +114,7 @@ if (root) {
     if (refresh) refresh.disabled = true;
     refresh?.setAttribute("aria-busy", "true");
     board?.setAttribute("aria-busy", "true");
-    if (status && !hasData)
-      status.textContent = "Consultando oportunidades no GitHub…";
+    if (status && !hasData) status.textContent = t.loading;
     try {
       const feed = await loadFeed("issues", parseTasks, force);
       tasks = feed.items;
@@ -119,9 +122,7 @@ if (root) {
       if (status) status.textContent = feedMessage(feed);
       render();
     } catch {
-      if (status)
-        status.textContent =
-          "Não foi possível consultar as tarefas agora. O GitHub pode estar indisponível ou ter limitado as consultas. Use os links diretos abaixo e tente novamente mais tarde.";
+      if (status) status.textContent = t.failed;
     } finally {
       busy = false;
       board?.setAttribute("aria-busy", "false");

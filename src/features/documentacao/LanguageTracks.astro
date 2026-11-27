@@ -1,40 +1,56 @@
 ---
-import { publicVersion, sitePath } from "../../site";
+import { pageHref } from "../../site";
+import { localeFromPath } from "../../i18n/routing";
 
+const locale = localeFromPath(Astro.url.pathname, import.meta.env.BASE_URL);
+const english = locale === "en-US";
 const tracks = [
   {
     language: "C",
-    status: "EXERCÍCIO NO TERMINAL",
-    path: "Guarde dois números, calcule a média e confira a saída de um programa C11. Você só precisa do compilador e de um terminal.",
-    destination: "Começar em C",
-    href: sitePath("/estudos/c/primeiros-passos/"),
-    external: false,
+    status: english ? "TERMINAL EXERCISE" : "EXERCÍCIO NO TERMINAL",
+    path: english
+      ? "Store two numbers, calculate the average and check the output of a C11 program. You only need the compiler and a terminal."
+      : "Guarde dois números, calcule a média e confira a saída de um programa C11. Você só precisa do compilador e de um terminal.",
+    source: "/pt/estudos/c/primeiros-passos/",
   },
   {
     language: "C++",
-    status: "PROJETO NA IDE · CMAKE",
-    path: "Crie ola-kinein e avance no mesmo main.cpp: mensagem, média de temperaturas e várias leituras.",
-    destination: "Começar em C++",
-    href: sitePath("/aprender/ide/primeiro-projeto-cpp/"),
-    external: false,
+    status: english ? "IDE PROJECT · CMAKE" : "PROJETO NA IDE · CMAKE",
+    path: english
+      ? "Create ola-kinein and keep working in the same main.cpp: a message, an average of temperatures and several readings."
+      : "Crie ola-kinein e avance no mesmo main.cpp: mensagem, média de temperaturas e várias leituras.",
+    source: "/pt/aprender/ide/primeiro-projeto-cpp/",
   },
   {
     language: "Rust",
-    status: "PROJETO NA IDE · CARGO",
-    path: "Prepare o Rust, crie ola-rust e execute pelo Cargo. Depois transforme a mensagem em um cálculo de temperaturas.",
-    destination: "Começar em Rust",
-    href: sitePath("/aprender/ide/primeiro-projeto-rust/"),
-    external: false,
+    status: english ? "IDE PROJECT · CARGO" : "PROJETO NA IDE · CARGO",
+    path: english
+      ? "Set up Rust, create ola-rust and run it with Cargo. Then turn the message into a temperature calculation."
+      : "Prepare o Rust, crie ola-rust e execute pelo Cargo. Depois transforme a mensagem em um cálculo de temperaturas.",
+    source: "/pt/aprender/ide/primeiro-projeto-rust/",
   },
   {
     language: "Python",
-    status: "PROJETO NA IDE · .VENV",
-    path: "Crie ola-python com ambiente virtual e testes. Continue no mesmo main.py para calcular e exibir uma média.",
-    destination: "Começar em Python",
-    href: sitePath("/aprender/ide/primeiro-projeto-python/"),
-    external: false,
+    status: english ? "IDE PROJECT · .VENV" : "PROJETO NA IDE · .VENV",
+    path: english
+      ? "Create ola-python with a virtual environment and tests. Stay in the same main.py to calculate and show an average."
+      : "Crie ola-python com ambiente virtual e testes. Continue no mesmo main.py para calcular e exibir uma média.",
+    source: "/pt/aprender/ide/primeiro-projeto-python/",
   },
 ] as const;
+const t = english
+  ? {
+      label: "03 / YOUR LANGUAGE",
+      title: "Choose where to start.",
+      lead: "The C++, Rust and Python paths start on the 0.4 prototype and continue in the same language. The C exercise starts in the terminal. All of them have complete code, expected output and small changes for you to try.",
+      start: (language: string) => `Start in ${language}`,
+    }
+  : {
+      label: "03 / SUA LINGUAGEM",
+      title: "Escolha por onde começar.",
+      lead: "Os percursos de C++, Rust e Python começam no protótipo 0.4 e continuam na mesma linguagem. O exercício de C começa pelo terminal. Todos têm código completo, saída esperada e pequenas mudanças para você testar.",
+      start: (language: string) => `Começar em ${language}`,
+    };
 ---
 
 <section
@@ -43,23 +59,21 @@ const tracks = [
   aria-labelledby="linguagens-title"
 >
   <div class="docs-heading">
-    <span class="label">03 / SUA LINGUAGEM</span>
-    <h2 id="linguagens-title">Escolha por onde começar.</h2>
+    <span class="label">{t.label}</span>
+    <h2 id="linguagens-title">{t.title}</h2>
   </div>
-  <p>
-    Os percursos de C++, Rust e Python começam na IDE {publicVersion} e
-    continuam na mesma linguagem. O exercício de C começa pelo terminal. Todos
-    têm código completo, saída esperada e pequenas mudanças para você testar.
-  </p>
+  <p>{t.lead}</p>
   <div class="path-grid auto-grid reveal-children">
     {tracks.map((track) => (
-      <a class="path-card card card-interactive" href={track.href}>
+      <a
+        class="path-card card card-interactive"
+        href={pageHref(track.source, locale)}
+      >
         <span class="label">{track.status}</span>
         <h3>{track.language}</h3>
         <p>{track.path}</p>
         <span class="inline-link">
-          {track.destination}{" "}
-          <span aria-hidden="true">{track.external ? "↗" : "→"}</span>
+          {t.start(track.language)} <span aria-hidden="true">→</span>
         </span>
       </a>
     ))}

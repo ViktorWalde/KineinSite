@@ -1,0 +1,22 @@
+---
+import { getCollection, type CollectionEntry } from "astro:content";
+import StudyPage from "../../features/estudos/StudyPage.astro";
+
+// Traduções dos estudos (src/content/studies), com a origem em português.
+export async function getStaticPaths() {
+  const entries = await getCollection(
+    "studies",
+    ({ data }) => data.status === "verified",
+  );
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<"studies">;
+}
+---
+
+<StudyPage entry={Astro.props.entry} locale="en-US" />

@@ -1,42 +1,41 @@
 ---
-import { sitePath } from "../../site";
+import { pageHref } from "../../site";
+import { localeFromPath } from "../../i18n/routing";
+import { learnCopy } from "./copy";
 import "./cpp-path.css";
+const locale = localeFromPath(Astro.url.pathname, import.meta.env.BASE_URL);
+const t = learnCopy[locale].starts;
 const starts = [
   {
     language: "Rust",
-    title: "Seu primeiro projeto com Cargo",
-    detail: "Crie o projeto, execute o programa e rode os testes na IDE.",
-    path: "/aprender/ide/primeiro-projeto-rust/",
+    ...t.rust,
+    path: "/pt/aprender/ide/primeiro-projeto-rust/",
   },
   {
     language: "Python",
-    title: "Um script e seus primeiros testes",
-    detail: "Prepare o ambiente virtual, execute o código e use pytest.",
-    path: "/aprender/ide/primeiro-projeto-python/",
+    ...t.python,
+    path: "/pt/aprender/ide/primeiro-projeto-python/",
   },
 ] as const;
 ---
 
 <section class="language-starts" aria-labelledby="other-starts-title">
   <div class="language-starts-heading">
-    <p class="kicker">OUTROS PONTOS DE PARTIDA</p>
-    <h2 id="other-starts-title">Comece na sua linguagem.</h2>
-    <p>
-      Cada linguagem tem seu projeto e uma continuação. Comece pela criação na
-      IDE e avance para o cálculo de temperaturas sem trocar de linguagem.
-    </p>
+    <p class="kicker">{t.kicker}</p>
+    <h2 id="other-starts-title">{t.title}</h2>
+    <p>{t.lead}</p>
   </div>
   <div class="language-starts-grid">
     {starts.map((start) => (
       <a
         class="language-start card card-interactive"
-        href={sitePath(start.path)}
+        href={pageHref(start.path, locale)}
       >
         <span class="language-start-tag">{start.language}</span>
         <h3>{start.title}</h3>
         <p>{start.detail}</p>
         <span class="inline-link">
-          Começar em {start.language}{" "}
+          {t.action(start.language)}{" "}
           <span class="arrow" aria-hidden="true">
             →
           </span>

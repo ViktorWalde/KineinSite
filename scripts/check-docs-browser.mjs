@@ -56,7 +56,14 @@ try {
   // Descobrir as páginas publicadas no build, sem outro catálogo editorial.
   const directory = process.env.KINEIN_TEST_DIST ?? "dist";
   for (const file of await readdir(directory, { recursive: true })) {
-    if (!/^(aprender|estudos)\/.*\/index\.html$/.test(file)) continue;
+    // Capítulos e estudos em português (pt/) e as traduções em inglês
+    // (learn/ e studies/).
+    if (
+      !/^(?:pt\/(?:aprender|estudos)|learn|studies)\/.*\/index\.html$/.test(
+        file,
+      )
+    )
+      continue;
     const html = await readFile(`${directory}/${file}`, "utf8");
     if (!/class="(?:guide|study)-article prose"/.test(html)) continue;
     const route = file.replace(/index\.html$/, "");
@@ -64,18 +71,19 @@ try {
     const state = await evaluate(`(() => {
       const headings=[...document.querySelectorAll('.prose h2,.prose h3')].map(h=>({hash:'#'+h.id,text:h.textContent}));
       const links=[...document.querySelectorAll('.article-outline a')].map(a=>({hash:decodeURIComponent(a.hash),text:a.textContent}));
-      return {headings,links,breadcrumb:Boolean(document.querySelector('[aria-label="Caminho"] a')),outlines:document.querySelectorAll('.article-outline').length};
+      return {headings,links,breadcrumb:Boolean(document.querySelector('[aria-label="Caminho"] a, [aria-label="Breadcrumb"] a')),outlines:document.querySelectorAll('.article-outline').length};
     })()`);
     assert.ok(state.breadcrumb && state.headings.length > 0);
     assert.equal(state.outlines, 1);
     assert.deepEqual(state.links, state.headings, route);
     articles.push({ route, headings: state.headings.length });
   }
-  assert.equal(articles.length, 13);
+  // 8 capítulos e 5 estudos em cada idioma.
+  assert.equal(articles.length, 26);
 
   for (const route of [
-    "aprender/ide/instalar/",
-    "estudos/cpp/primeiros-passos/",
+    "pt/aprender/ide/instalar/",
+    "pt/estudos/cpp/primeiros-passos/",
   ]) {
     await navigate(route);
     await evaluate(
@@ -197,7 +205,7 @@ try {
   // Consumidores do marcador compartilhado, inclusive HUD alta com texto 200%.
   const sharedIndexes = [];
   await viewport(1920);
-  for (const route of ["documentacao/", "manual/"]) {
+  for (const route of ["pt/documentacao/", "docs/", "learn/ide/install/"]) {
     await navigate(route);
     await evaluate("document.documentElement.style.fontSize='200%'");
     await evaluate(
@@ -223,9 +231,10 @@ try {
   });
   const consumers = [];
   for (const route of [
-    "aprender/ide/instalar/",
-    "estudos/c/primeiros-passos/",
-    "manual/",
+    "pt/aprender/ide/instalar/",
+    "pt/estudos/c/primeiros-passos/",
+    "learn/ide/install/",
+    "studies/c/first-steps/",
   ]) {
     await navigate(route);
     const original = await evaluate(
@@ -256,7 +265,7 @@ try {
       await send("Page.removeScriptToEvaluateOnNewDocument", {
         identifier: fixture.identifier,
       });
-    await navigate("estudos/c/primeiros-passos/");
+    await navigate("pt/estudos/c/primeiros-passos/");
     const messages = uiFor(locale).code;
     assert.equal(
       await evaluate("document.querySelector('.code-copy').textContent"),
@@ -338,10 +347,10 @@ try {
   );
 
   for (const [width, route] of [
-    [375, "estudos/cpp/primeiros-passos/"],
-    [375, "aprender/ide/instalar/"],
-    [1366, "estudos/cpp/primeiros-passos/"],
-    [1366, "aprender/ide/instalar/"],
+    [375, "pt/estudos/cpp/primeiros-passos/"],
+    [375, "pt/aprender/ide/instalar/"],
+    [1366, "pt/estudos/cpp/primeiros-passos/"],
+    [1366, "pt/aprender/ide/instalar/"],
   ]) {
     await viewport(width);
     await send("Emulation.setScriptExecutionDisabled", { value: true });

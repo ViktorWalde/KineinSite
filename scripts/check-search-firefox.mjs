@@ -112,7 +112,7 @@ try {
   for (const width of [768, 1366]) {
     await wd("POST", "/window/rect", { width, height: 1000 });
     await wd("POST", "/url", {
-      url: new globalThis.URL("manual/", server.base).href,
+      url: new globalThis.URL("pt/manual/", server.base).href,
     });
     await waitFor(
       "document.querySelector('.search-trigger') && !document.querySelector('.search-trigger').hidden",
@@ -156,7 +156,7 @@ try {
     await waitFor(
       "document.querySelector('.search-dialog').dataset.state==='results'",
     );
-    await click('.search-section-link[href*="/manual/#"]');
+    await click('.search-section-link[href*="/pt/manual/#"]');
     await waitFor(
       "location.hash && document.activeElement.id===decodeURIComponent(location.hash.slice(1)) && !document.querySelector('.search-dialog').open",
     );

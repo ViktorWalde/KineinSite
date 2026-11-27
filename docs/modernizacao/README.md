@@ -13,23 +13,32 @@ pendentes de avaliação e polimento próprios.
 C0 agora tem prova executável nas duas bases: Pagefind 1.6.0 viável com worker
 de mesma origem, sem alteração da CSP. C1 adota essa versão no build e implementa a UI funcional, com registro próprio. D centraliza o painel de download em Instalar a IDE, a pedido do mantenedor;
 o polimento visual da busca solicitado durante D tem evidência separada.
+Em 26 de novembro de 2026 o mantenedor pediu inglês por padrão, troca de
+idioma por ícone e o protótipo 0.4 para download, antes de E; o pacote F está
+aprovado pelo mantenedor em 27 de novembro, que pediu commit e envio; a
+publicação no Pages depende da pre-release do protótipo. Na
+mesma data, duas rodadas seguintes removeram a beta 0.3.5 e o manual,
+refizeram os guias principais no protótipo e reorganizaram a home. Na rodada 4,
+a pedido dele, Documentação, Aprender, estudos e Comunidade passaram a existir
+em inglês; só as notas de atualização continuam em português.
 
 ## Como ler
 
-| Documento                                          | Pergunta respondida                                                                            |
-| -------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| [BASELINE.md](BASELINE.md)                         | O que existe, como foi verificado e quais são os limites conhecidos?                           |
-| [ARQUITETURA.md](ARQUITETURA.md)                   | Quais decisões e contratos orientam a implementação?                                           |
-| [REQUISITOS-E-ACEITE.md](REQUISITOS-E-ACEITE.md)   | Como cada requisito se relaciona ao código e à sua evidência de conclusão?                     |
-| [VALIDACAO.md](VALIDACAO.md)                       | Como executar verificações, comparar resultados e revisar cada entrega?                        |
-| [RELATORIO-ENGENHARIA.md](RELATORIO-ENGENHARIA.md) | O que foi concluído nesta etapa e o que permanece pendente?                                    |
-| [H1-NAVEGACAO.md](H1-NAVEGACAO.md)                 | Qual foi o contrato documental de entrada da HUD?                                              |
-| [H2-HUD.md](H2-HUD.md)                             | Como a HUD foi implementada e validada localmente?                                             |
-| [A-PRODUTO.md](A-PRODUTO.md)                       | Qual foi a entrega do hero com captura real e sua evidência?                                   |
-| [B-DOCUMENTACAO.md](B-DOCUMENTACAO.md)             | Quais lacunas de documentação foram implementadas e como foram verificadas?                    |
-| [C0-BUSCA.md](C0-BUSCA.md)                         | Qual candidato passou na prova real de busca, com quais bytes e limites?                       |
-| [C1-BUSCA.md](C1-BUSCA.md)                         | Como o índice e a busca funcional foram integrados e verificados?                              |
-| [D-DOWNLOAD.md](D-DOWNLOAD.md)                     | Como release, arquivos e instalação foram conectados e a busca recebeu o polimento solicitado? |
+| Documento                                          | Pergunta respondida                                                                             |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| [BASELINE.md](BASELINE.md)                         | O que existe, como foi verificado e quais são os limites conhecidos?                            |
+| [ARQUITETURA.md](ARQUITETURA.md)                   | Quais decisões e contratos orientam a implementação?                                            |
+| [REQUISITOS-E-ACEITE.md](REQUISITOS-E-ACEITE.md)   | Como cada requisito se relaciona ao código e à sua evidência de conclusão?                      |
+| [VALIDACAO.md](VALIDACAO.md)                       | Como executar verificações, comparar resultados e revisar cada entrega?                         |
+| [RELATORIO-ENGENHARIA.md](RELATORIO-ENGENHARIA.md) | O que foi concluído nesta etapa e o que permanece pendente?                                     |
+| [H1-NAVEGACAO.md](H1-NAVEGACAO.md)                 | Qual foi o contrato documental de entrada da HUD?                                               |
+| [H2-HUD.md](H2-HUD.md)                             | Como a HUD foi implementada e validada localmente?                                              |
+| [A-PRODUTO.md](A-PRODUTO.md)                       | Qual foi a entrega do hero com captura real e sua evidência?                                    |
+| [B-DOCUMENTACAO.md](B-DOCUMENTACAO.md)             | Quais lacunas de documentação foram implementadas e como foram verificadas?                     |
+| [C0-BUSCA.md](C0-BUSCA.md)                         | Qual candidato passou na prova real de busca, com quais bytes e limites?                        |
+| [C1-BUSCA.md](C1-BUSCA.md)                         | Como o índice e a busca funcional foram integrados e verificados?                               |
+| [D-DOWNLOAD.md](D-DOWNLOAD.md)                     | Como release, arquivos e instalação foram conectados e a busca recebeu o polimento solicitado?  |
+| [F-INGLES-PROTOTIPO.md](F-INGLES-PROTOTIPO.md)     | Como o inglês virou padrão, o protótipo entrou no download e o estado do projeto foi refletido? |
 
 Os registros [da fundação](../LOCAL-PREVIEW-2026-11-12.md) e
 [da fase C local](../LOCAL-PHASE-C-2026-11-12.md) são históricos da execução.
@@ -38,17 +47,17 @@ as suas alterações visualmente aprovadas.
 
 ## Situação real
 
-| Área                      | Estado                                                                                                                                                    |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Design system e movimento | Implementados; reutilizar tokens, temas e redução de movimento                                                                                            |
-| HUD 2.0                   | H2 implementada localmente; gate técnico aprovado, aprovação visual pendente                                                                              |
-| Página inicial            | Galeria antecipada e beta primeiro, em avaliação local; hero com captura real em A, validação técnica aprovada e aprovação visual pendente                |
-| Documentação              | B implementado, validado e aprovado pelo mantenedor; índice contextual, cópia localizada e seção atual com texto ampliado; manual e percursos preservados |
-| Busca global              | C1 integra Pagefind 1.6.0 no build e a UI real na HUD; CSP preservada, duas bases e estados de falha verificados                                          |
-| Download                  | D: painel reformulado em Instalar a IDE, com CTAs internos, arquivos oficiais e publicação autorizada                                                     |
-| Comunidade e rodapé       | Integração pública do GitHub funcional e rodapé localizado; refinamento a avaliar                                                                         |
-| Internacionalização       | Catálogo tipado de UI e utilitários prontos; sem conteúdo inglês ou seletor publicado                                                                     |
-| Qualidade visual          | Capturas e testes funcionais existem; comparação com snapshots aprovados ainda não existe                                                                 |
+| Área                      | Estado                                                                                                                                                         |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Design system e movimento | Implementados; reutilizar tokens, temas e redução de movimento                                                                                                 |
+| HUD 2.0                   | H2 implementada localmente; gate técnico aprovado, aprovação visual pendente                                                                                   |
+| Página inicial            | Em inglês e português; ordem ver → experimentar → acompanhar, um CTA de download por seção; validação técnica aprovada e aprovação visual pendente             |
+| Documentação              | B aprovado pelo mantenedor; em F o manual da 0.3.5 foi removido por decisão dele e os guias principais foram refeitos no protótipo 0.4.1-dev                   |
+| Busca global              | C1 integra Pagefind 1.6.0 no build e a UI real na HUD; CSP preservada, duas bases e estados de falha verificados                                               |
+| Download                  | Só o protótipo 0.4, com aviso; a beta 0.3.5 saiu do site. A pre-release do pacote ainda não existe (autorização pendente)                                      |
+| Comunidade e rodapé       | Integração pública do GitHub funcional e rodapé localizado; refinamento a avaliar                                                                              |
+| Internacionalização       | Inglês na raiz, português em `/pt/`, seletor por ícone; tudo em inglês menos as notas de atualização (fallback declarado); 13 traduções rastreadas por SHA-256 |
+| Qualidade visual          | Capturas e testes funcionais existem; comparação com snapshots aprovados ainda não existe                                                                      |
 
 ## Ordem de execução
 
@@ -66,8 +75,8 @@ da próxima alteração dependente. Não se muda todo o site de uma vez.
 | C1    | Busca global — implementada                     | C0 aprovado tecnicamente                   | Índice real, interface funcional, teclado, estados e testes estáticos                   |
 | D     | Download e instalação — implementado e aprovado | Release oficial conferida                  | Versão/plataforma/requisitos corretos e caminho de primeira execução                    |
 | E     | Comunidade e rodapé                             | Fluxos públicos existentes                 | Navegação complementar e contribuição claras; cache e limites preservados               |
-| F0    | Contrato de conteúdo localizado                 | Infraestrutura i18n existente              | Glossário, equivalências, revisão e detecção de tradução desatualizada                  |
-| F1    | Conteúdo essencial bilíngue                     | C1, D, E e revisão técnica                 | Percurso completo nas rotas declaradas; seletor e SEO somente para conteúdo válido      |
+| F0    | Contrato de conteúdo localizado — parcial       | Infraestrutura i18n existente              | Equivalências e detecção de tradução desatualizada feitas; glossário pendente           |
+| F1    | Conteúdo essencial bilíngue — iniciado          | Pedido do mantenedor (26/11), antes de E   | Home, instalação e protótipo em inglês; demais rotas por prioridade, com revisão        |
 | G     | Fechamento de qualidade                         | Evidências de cada pacote                  | Revisão integrada, limitações, diff final e prévia para avaliação                       |
 
 D e E não dependem tecnicamente da busca. A ordem acima é a sequência
@@ -125,7 +134,12 @@ C0 foi executado em [C0-BUSCA.md](C0-BUSCA.md), com prova isolada preservada.
 C1 integra índice, metadados e interface funcional em [C1-BUSCA.md](C1-BUSCA.md),
 incluindo indisponibilidade explícita sem worker utilizável. D foi implementado localmente em [D-DOWNLOAD.md](D-DOWNLOAD.md), sem nova rota,
 com fonte oficial conferida e o polimento da busca solicitado pelo mantenedor.
-A próxima unidade é E; F0, F1 e G continuam pendentes. Idioma depende de conteúdo real.
+Por pedido do mantenedor, F foi antecipado em
+[F-INGLES-PROTOTIPO.md](F-INGLES-PROTOTIPO.md): inglês na raiz, português em
+`/pt/`, seletor por ícone, protótipo 0.4 no painel de download e estado do
+projeto conforme o README da IDE. A próxima unidade depende da avaliação
+visual de F e da decisão sobre a pre-release do protótipo; depois, continuar
+F1 (demais páginas em inglês) ou E, conforme o mantenedor. G segue pendente.
 
 ## Retomada após o checkpoint
 
@@ -142,3 +156,6 @@ Documentação → Instalar a IDE e aprovou explicitamente a reformulação.
 Essa entrega segue o fluxo de publicação
 existente; o resultado é conferido no manifesto público e nos registros de D.
 A autorização não se estende a E ou a novas publicações posteriores.
+
+F (26/11) não tem autorização de commit, push ou publicação. Criar a
+pre-release do protótipo na IDE também exige pedido explícito.

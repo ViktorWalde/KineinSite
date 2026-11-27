@@ -64,7 +64,9 @@ const pathname = Astro.url.pathname;
               hreflang={item.isFallback ? item.locale : undefined}
             >
               {item.label}
-              {item.isFallback && <span> ({messages.hud.fallback})</span>}
+              {item.isFallback && (
+                <span class="lang-hint"> ({messages.hud.fallback})</span>
+              )}
               {item.external && (
                 <>
                   <span aria-hidden="true">↗</span>

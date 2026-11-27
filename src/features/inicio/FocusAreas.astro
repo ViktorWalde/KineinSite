@@ -1,54 +1,84 @@
 ---
-import { sitePath } from "../../site";
+import { pageHref } from "../../site";
+import type { Locale } from "../../i18n/config";
 
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const english = locale === "en-US";
 const areas = [
   {
-    path: "/documentacao/#embarcados",
+    path: "/pt/documentacao/",
+    fragment: "#embarcados",
     number: "01",
-    status: "DO DISPOSITIVO AO SISTEMA",
-    title: "Perto do hardware, com novos horizontes",
-    description:
-      "Do bare metal às aplicações em Linux embarcado, o trabalho com dispositivos orienta a evolução da Vectis e os fluxos em construção na 0.4.",
-    linkText: "Conhecer esse caminho",
+    status: english ? "FROM DEVICE TO SYSTEM" : "DO DISPOSITIVO AO SISTEMA",
+    title: english
+      ? "Close to the hardware, with new horizons"
+      : "Perto do hardware, com novos horizontes",
+    description: english
+      ? "From bare metal to embedded Linux applications, working with devices guides the direction of Vectis. The rewrite starts with C and C++."
+      : "Do bare metal às aplicações em Linux embarcado, o trabalho com dispositivos orienta a direção da Vectis. A reescrita começa por C e C++.",
+    linkText: english ? "Explore this path" : "Conhecer esse caminho",
   },
   {
-    path: "/estudos/cpp/telemetria-local/",
+    path: "/pt/estudos/cpp/telemetria-local/",
+    fragment: "",
     number: "02",
-    status: "IOT E SISTEMAS CONECTADOS",
-    title: "Pequenas leituras, novas possibilidades",
-    description:
-      "Sensores e dados são parte desse universo. Explore um primeiro estudo de telemetria em C++, com leituras simuladas no computador.",
-    linkText: "Experimentar o estudo",
+    status: english ? "IOT AND CONNECTED SYSTEMS" : "IOT E SISTEMAS CONECTADOS",
+    title: english
+      ? "Small readings, new possibilities"
+      : "Pequenas leituras, novas possibilidades",
+    description: english
+      ? "Sensors and data are part of this universe. Explore a first telemetry study in C++, with simulated readings on your computer."
+      : "Sensores e dados são parte desse universo. Explore um primeiro estudo de telemetria em C++, com leituras simuladas no computador.",
+    linkText: english ? "Try the study" : "Experimentar o estudo",
   },
   {
-    path: "/documentacao/#ros2",
+    path: "/pt/documentacao/",
+    fragment: "#ros2",
     number: "03",
-    status: "ROBÓTICA NO HORIZONTE",
-    title: "Ideias que percebem, conectam e agem",
-    description:
-      "A robótica também faz parte desse horizonte. Conheça a direção do projeto para ROS 2 e aplicações robóticas, entre as frentes futuras da IDE.",
-    linkText: "Ver a direção do projeto",
+    status: english ? "ROBOTICS ON THE HORIZON" : "ROBÓTICA NO HORIZONTE",
+    title: english
+      ? "Ideas that sense, connect and act"
+      : "Ideias que percebem, conectam e agem",
+    description: english
+      ? "Robotics is part of this horizon too. ROS 2 and robotics applications are among the future fronts, once the new core is solid."
+      : "A robótica também faz parte desse horizonte. ROS 2 e aplicações robóticas estão entre as frentes futuras, depois que o novo core estiver sólido.",
+    linkText: english
+      ? "See the project direction"
+      : "Ver a direção do projeto",
   },
 ] as const;
+const copy = {
+  kicker: english
+    ? "A SPECIALTY IN THE MAKING"
+    : "UMA ESPECIALIDADE EM CONSTRUÇÃO",
+  title: english
+    ? "A universe of embedded projects."
+    : "Um universo de projetos embarcados.",
+  intro: english
+    ? "Every project has its own target and its own challenges. Vectis is built for this universe, from the simplest devices to connected systems and robotics."
+    : "Cada projeto tem seu próprio alvo e seus próprios desafios. A Vectis é construída para esse universo, dos dispositivos mais simples aos sistemas conectados e à robótica.",
+};
 ---
 
 <section
-  id="foco"
+  id="focus"
   class="section shell section-surface"
-  aria-labelledby="foco-title"
+  aria-labelledby="focus-title"
 >
   <div class="section-intro reveal">
-    <p class="kicker">UMA ESPECIALIDADE EM CONSTRUÇÃO</p>
-    <h2 id="foco-title">Um universo de projetos embarcados.</h2>
-    <p class="section-intro-copy">
-      Cada projeto tem seu próprio alvo e seus próprios desafios. A Vectis está
-      evoluindo para se especializar nesse universo, dos dispositivos mais
-      simples aos sistemas conectados e à robótica.
-    </p>
+    <p class="kicker">{copy.kicker}</p>
+    <h2 id="focus-title">{copy.title}</h2>
+    <p class="section-intro-copy">{copy.intro}</p>
   </div>
   <div class="area-grid auto-grid reveal-children">
     {areas.map((area) => (
-      <a class="area-card card card-interactive" href={sitePath(area.path)}>
+      <a
+        class="area-card card card-interactive"
+        href={`${pageHref(area.path, locale)}${area.fragment}`}
+      >
         <span class="label">
           {area.number} / {area.status}
         </span>

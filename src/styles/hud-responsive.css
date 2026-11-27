@@ -16,8 +16,11 @@
       display: none;
     }
 
+    /* O seletor de idioma alongou a linha: sem limite, texto ampliado a
+       200% em 768 px empurrava o botão de download para fora da tela. */
     .header-tools {
       width: auto;
+      max-width: 100%;
       flex-wrap: wrap;
       justify-content: space-between;
       padding: 0;

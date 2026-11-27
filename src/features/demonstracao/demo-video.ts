@@ -20,8 +20,13 @@ for (const figure of document.querySelectorAll<HTMLElement>("[data-demo]")) {
     );
   }
   function updateButton(): void {
-    button.textContent = player.paused ? "Reproduzir" : "Pausar";
-    button.setAttribute("aria-label", `${button.textContent} demonstração`);
+    const labels = button.dataset;
+    button.textContent =
+      (player.paused ? labels["labelPlay"] : labels["labelPause"]) ?? "";
+    button.setAttribute(
+      "aria-label",
+      `${button.textContent} ${labels["labelSubject"] ?? ""}`,
+    );
   }
   function update(): void {
     player.autoplay = eligible() && wanted;
@@ -58,12 +63,6 @@ for (const figure of document.querySelectorAll<HTMLElement>("[data-demo]")) {
     { threshold: 0.15 },
   );
   observer.observe(player);
-  const panel = figure.closest<HTMLElement>(".demo-panel");
-  if (panel)
-    new MutationObserver(update).observe(panel, {
-      attributes: true,
-      attributeFilter: ["hidden"],
-    });
   document.addEventListener("visibilitychange", update);
   reducedMotion.addEventListener("change", update);
   update();
