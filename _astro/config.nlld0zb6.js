@@ -1,0 +1,1 @@
+var e=`en-US`,t={"en-US":{label:`English`,short:`EN`,prefix:``,ogLocale:`en_US`},"pt-BR":{label:`Português (Brasil)`,short:`PT`,prefix:`pt`,ogLocale:`pt_BR`}};function n(e){return Object.hasOwn(t,e)}export{n,e as t};
