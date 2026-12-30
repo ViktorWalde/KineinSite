@@ -169,10 +169,11 @@ import {
       alinhamento.
     </li>
     <li>
-      Na IDE, identificadores ficam em inglês; a documentação atual usa
-      português, e os comentários seguem o estilo do arquivo. Respeite a
-      separação entre contrato, core, ponte C++, controller e view e os limites
-      de arquitetura documentados.
+      Na IDE, documentação do projeto, identificadores, comentários,
+      diagnósticos e novos nomes de arquivos e pastas ficam em inglês (usando
+      JDK 25 LTS e o wrapper do Gradle). Respeite as fronteiras entre os seis
+      módulos (<code>core-*</code> sem bibliotecas de UI) e use apenas Compose
+      Foundation e UI, sem Material 2/3 nem Jewel.
     </li>
     <li>
       No site, use <code>sitePath()</code> para links internos, os tokens de

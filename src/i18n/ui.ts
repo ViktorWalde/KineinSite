@@ -86,7 +86,7 @@ const ptBR = {
   footer: {
     label: "Rodapé",
     intro:
-      "Uma IDE open source e Linux-first para desenvolvimento embarcado, de sistemas e IoT. O core está sendo reescrito em C++23.",
+      "Uma IDE e ADE open source para sistemas embarcados, construída com Kotlin, JDK 25 e Compose Desktop.",
     product: "Produto",
     learn: "Aprender",
     community: "Comunidade",
@@ -184,7 +184,7 @@ const enUS: typeof ptBR = {
   footer: {
     label: "Footer",
     intro:
-      "An open source, Linux-first IDE for embedded, systems and IoT development. Its core is being rewritten in C++23.",
+      "An open source IDE and agentic development environment (ADE) for embedded systems, built with Kotlin, JDK 25 and Compose Desktop.",
     product: "Product",
     learn: "Learn",
     community: "Community",

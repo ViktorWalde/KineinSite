@@ -8,8 +8,8 @@ platform: "Fedora Linux 45 x86_64, X11 (Xvfb)"
 lastTested: 2026-11-26
 status: verified
 source: "ide/instalar"
-sourceSha256: "b81da4cf0803d4469327cd43644ab1f102ffc6db621e1d862f742eaab0b27c5c"
-translatedAt: 2026-11-26
+sourceSha256: "d59b4968d37784d1490c663534d30b8cbea4344cf5d4970b8a692de96b701822"
+translatedAt: 2026-12-30
 prerequisites:
   - "Linux x86_64 with glibc 2.36 or newer."
   - "A Wayland or X11 graphical session."
@@ -23,7 +23,7 @@ references:
 >
 > **Think before you continue:** what is the difference between downloading an AppImage and making it executable?
 
-This guide installs the **0.4 prototype**: a development build of the new interface on top of the old Rust core. It is not the current state of the IDE, whose core is being rewritten in C++23, and it will not receive fixes.
+This guide installs the **legacy 0.4 prototype**: a development build of the earlier Qt interface on top of the old Rust core. It is not the current state of the IDE — which is now advancing as a v0.1 prototype in Kotlin, JDK 25 and Compose Desktop — and it will not receive fixes.
 
 The prototype is distributed as an **AppImage**: a single executable file that already contains the interface, the core and Qt. There is no package to install and no `sudo`. The compilers and tools for your projects still come from your system.
 

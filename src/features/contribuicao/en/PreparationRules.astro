@@ -171,10 +171,11 @@ import {
       it first.
     </li>
     <li>
-      In the IDE, identifiers are in English; the current documentation is in
-      Portuguese, and comments follow the style of the file. Respect the
-      separation between contract, core, C++ bridge, controller and view and the
-      documented architecture limits.
+      In the IDE, project documentation, identifiers, comments, diagnostics and
+      new file and folder names are in English (using JDK 25 LTS and the Gradle
+      wrapper). Respect the boundaries across the six modules (no UI libraries
+      in any <code>core-*</code> module) and build the desktop with Compose
+      Foundation and UI only, without Material 2/3 or Jewel.
     </li>
     <li>
       On the site, use <code>sitePath()</code> for internal links, the theme

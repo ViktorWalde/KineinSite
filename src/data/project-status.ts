@@ -1,29 +1,73 @@
 import { repositoryUrl } from "../site.ts";
 
-// Estado do projeto conforme o README da IDE no GitHub, conferido em
-// 2026-11-26 (idêntico ao README local do mantenedor). Ao mudar o estado da
-// reescrita, atualize estes fatos e os textos de features/projeto/.
-const docs = `${repositoryUrl}/blob/main/docs`;
+// Estado do projeto conforme o repositório KineinVectis no GitHub, conferido
+// em 2026-12-30 (commit 976e2d0f, marco M2.4). Ao mudar o estado da v0.1,
+// atualize estes fatos e os textos de features/projeto/.
+const blob = `${repositoryUrl}/blob/main`;
+const docs = `${blob}/docs`;
 export const projectStatus = {
-  reviewedAt: "2026-11-26",
-  measuredAt: "2026-11-23",
+  reviewedAt: "2026-12-30",
+  measuredAt: "2026-12-30",
+  revision: "976e2d0f",
+  milestone: "M2.4",
+  targetVersion: "v0.1",
   readmeUrl: `${repositoryUrl}#readme`,
-  adrUrl: `${docs}/adr/ADR-0012-cpp23-backend.md`,
-  lessonsUrl: `${docs}/lessons-from-0.3.md`,
-  pendingUrl: `${docs}/pending-decisions.md`,
-  requirementsUrl: `${docs}/requirements/functional-requirements.md`,
-  gatesUrl: `${docs}/engineering/gates-and-effectiveness.md`,
-  contributingUrl: `${repositoryUrl}/blob/main/CONTRIBUTING.md`,
-  licenseUrl: `${repositoryUrl}/blob/main/LICENSE`,
+  visionUrl: `${blob}/ARCHITECTURE_VISION.md`,
+  roadmapUrl: `${docs}/roadmap/v0.1-scope.md`,
+  deliveryUrl: `${docs}/engineering/v0.1-delivery.md`,
+  validationUrl: `${docs}/engineering/v0.1-validation.md`,
+  diagnosisUrl: `${docs}/architecture/diagnosis.md`,
+  modulesUrl: `${docs}/architecture/modules-and-boundaries.md`,
+  ciUrl: `${docs}/engineering/continuous-integration.md`,
+  contributingUrl: `${blob}/CONTRIBUTING.md`,
+  licenseUrl: `${blob}/LICENSE`,
+  dcoUrl: `${blob}/DCO.txt`,
   license: "AGPL-3.0-only",
-  rustFinalTag: "v0.3-rust-final",
-  coreTag: "core-0.1.0",
-  cxx: "C++23",
-  openConditions: 5,
-  slowFile: { lines: 20000, seconds: 47 },
-  gates: [
-    { id: "gate.launcher", defects: 40, correct: 16 },
-    { id: "gate.detach", defects: 10, correct: 10 },
-    { id: "gate.duplication", defects: 15, correct: 14 },
+  docsLicense: "CC BY-SA 4.0",
+  stack: "Kotlin, JDK 25 & Compose Desktop",
+  stackPt: "Kotlin, JDK 25 e Compose Desktop",
+  gradleVersion: "9.9.4",
+  memoryTargetMb: "300–500 MB",
+  artifactThresholdMib: 10,
+  buildLimitSeconds: 60,
+  buildLimitMib: 8,
+  testsPassed: 197,
+  modules: [
+    {
+      name: "core-domain",
+      ui: false,
+      en: "Shared contracts, sealed state machines and inline value classes",
+      pt: "Contratos compartilhados, máquinas de estado seladas e value classes",
+    },
+    {
+      name: "core-semantic",
+      ui: false,
+      en: "Project fingerprinting, CMake File API, cargo metadata and projections",
+      pt: "Detecção de projetos, CMake File API, cargo metadata e projeções",
+    },
+    {
+      name: "core-editor",
+      ui: false,
+      en: "Piece table, UTF-8 source I/O and read-only FFM mappings",
+      pt: "Piece table, leitura/gravação UTF-8 e mapeamentos FFM somente leitura",
+    },
+    {
+      name: "core-embedded",
+      ui: false,
+      en: "OS adapters, process containment and build sessions (future serial/PTY/flash)",
+      pt: "Adaptadores de SO, contenção de processos e sessões de build (futuro serial/PTY/flash)",
+    },
+    {
+      name: "core-protocols",
+      ui: false,
+      en: "LSP4J for clangd (future DAP, ACP over ProcessBuilder and MCP)",
+      pt: "LSP4J para clangd (futuro DAP, ACP sobre ProcessBuilder e MCP)",
+    },
+    {
+      name: "app-desktop",
+      ui: true,
+      en: "Compose Desktop (Foundation & UI), editor, packaging and AOT",
+      pt: "Compose Desktop (Foundation e UI), editor, empacotamento e AOT",
+    },
   ],
 } as const;

@@ -86,7 +86,7 @@ try {
   );
   assert.ok(
     initial.warning.includes("not the current IDE") &&
-      initial.warning.includes("C++23"),
+      initial.warning.includes("Kotlin"),
     "Aviso de protótipo antes do download",
   );
   assert.equal(

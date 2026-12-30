@@ -2,9 +2,9 @@ import editor from "../../assets/ide/desenvolvimento/editor.png";
 import ambiente from "../../assets/ide/desenvolvimento/ambiente.png";
 import type { ScreenSource } from "./ide-screens.ts";
 
-// Capturas reais de um executável de desenvolvimento da interface 0.4, a
-// mesma do protótipo para download (data/prototype.ts). Não mostram o core
-// em C++23, que ainda não tem editor.
+// Capturas reais de um executável de desenvolvimento da antiga interface 0.4,
+// a mesma do protótipo para download (data/prototype.ts). Não mostram a linha
+// atual em Kotlin, JDK 25 e Compose Desktop (v0.1).
 export const developmentScreens = {
   version: { "en-US": "0.4 prototype", "pt-BR": "protótipo 0.4" },
   capturedAt: "2026-10-08",

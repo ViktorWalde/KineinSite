@@ -31,7 +31,7 @@ const prototypePage = routeFor("prototype", "pt-BR").href;
 <BaseLayout
   current="docs"
   title="Documentação"
-  description="Aprenda a usar a Kinein Vectis: instale o protótipo 0.4, continue seus projetos em C++, Rust ou Python e entenda o que ele mostra enquanto o core é reescrito em C++23."
+  description="Aprenda a usar a Kinein Vectis: instale o protótipo legado 0.4, continue seus projetos em C++, Rust ou Python e acompanhe o protótipo v0.1 atual em Kotlin, JDK 25 e Compose Desktop."
 >
   <div class="docs-shell shell">
     <DocsSidebar
@@ -63,13 +63,14 @@ const prototypePage = routeFor("prototype", "pt-BR").href;
           {prototype.version} para {prototype.platform}.
         </div>
         <p class="docs-release-note">
-          O core está sendo reescrito em C++23 e ainda não tem editor. Os guias
-          de instalação e dos primeiros projetos foram reproduzidos no{" "}
+          A Kinein Vectis atual está sendo construída com Kotlin, JDK 25 e
+          Compose Desktop (protótipo v0.1 no GitHub). Os guias de instalação e
+          dos primeiros projetos abaixo foram reproduzidos no{" "}
           <a class="inline-link" href={prototypePage}>
-            protótipo 0.4
+            protótipo legado 0.4
           </a>
-          , um build da interface sobre o antigo core em Rust, que não é o
-          estado atual da IDE.
+          , um build da antiga interface Qt sobre o antigo core em Rust, que não
+          é o estado atual da IDE.
         </p>
       </header>
 

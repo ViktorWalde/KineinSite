@@ -18,12 +18,12 @@ import { projectStatus } from "../../data/project-status";
       inclua o teste de regressão adequado ao comportamento.
     </li>
     <li>
-      <strong>IDE:</strong> siga os gates vigentes do repositório e da issue. O
-      fluxo rápido é <code>bash scripts/verificar.sh --rapido</code>; a camada
-      rápida de CI, quando indicada, usa{" "}
-      <code>bash scripts/verificar.sh --ci-rapida --estrito</code>. Mudanças de
-      UI, C++, protocolo ou hardware podem exigir outras camadas; o rápido
-      sozinho não comprova tudo.
+      <strong>IDE:</strong> execute o gate obrigatório{" "}
+      <code>./gradlew verifyArchitectureBoundaries test</code> antes de abrir o
+      PR. Para a integração Linux com CMake e frontend, use{" "}
+      <code>bash gradle/ci.sh</code> (no Windows, siga as instruções de CI);
+      mudanças de UI, empacotamento ou runtime também exigem{" "}
+      <code>./gradlew :app-desktop:runDistributable</code>.
     </li>
     <li>
       <strong>Site:</strong> execute <code>npm run build:pages</code>. Para
@@ -56,14 +56,14 @@ import { projectStatus } from "../../data/project-status";
     </li>
   </ul>
   <p>
-    Consulte os{" "}
+    Consulte o{" "}
     <a
       class="inline-link"
-      href={projectStatus.gatesUrl}
+      href={projectStatus.ciUrl}
       target="_blank"
       rel="noopener noreferrer"
     >
-      gates e seus requisitos ↗
+      guia de CI e validação da IDE (em inglês) ↗
     </a>{" "}
     antes de escolher as verificações. O ambiente e os comandos podem evoluir no
     repositório.

@@ -11,8 +11,9 @@ interface Props {
   locale: Locale;
 }
 const { locale } = Astro.props;
-// O hero mostra a interface do protótipo para download (data/prototype.ts),
-// com o rótulo de protótipo: não é o core em C++23, que ainda não tem editor.
+// O hero mostra a interface do protótipo legado 0.4 para download
+// (data/prototype.ts), com o rótulo de protótipo: não é a linha atual v0.1 em
+// Kotlin, JDK 25 e Compose Desktop.
 const screens = screensFor(developmentScreens, locale);
 const shot = screens.shots[0];
 if (!shot) throw new Error("Hero: falta a captura do protótipo.");

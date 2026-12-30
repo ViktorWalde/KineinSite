@@ -8,143 +8,140 @@ interface Props {
   locale: Locale;
 }
 const { locale } = Astro.props;
+const english = locale === "en-US";
 const number = new Intl.NumberFormat(locale);
-const measured = formatDate(new Date(`${status.measuredAt}T00:00:00Z`), locale);
 const reviewed = formatDate(new Date(`${status.reviewedAt}T00:00:00Z`), locale);
-const slowFile = `${number.format(status.slowFile.lines)}`;
+const tests = number.format(status.testsPassed);
 
-// Fatos do README da IDE (data/project-status.ts); texto nos dois idiomas.
+// Fatos do repositório KineinVectis (data/project-status.ts) nos dois idiomas.
 const copy = {
   "en-US": {
     kicker: "WHERE THE PROJECT STANDS",
-    title: `The core is being rewritten in ${status.cxx}.`,
+    title: `v0.1 prototype in ${status.stack}.`,
     intro:
-      "Kinein Vectis is a Linux-first IDE for embedded, systems and IoT development: a Qt Quick interface and a separate core process that reads the workspace, runs the tools and keeps the state. The 0.3 series ran on a Rust prototype core. That core is now being rebuilt from the ground up, with engineering before code, and it has no editor yet.",
-    roadmapLabel: "Milestones of the rewrite",
+      "Kinein Vectis is an open source IDE and agentic development environment (ADE) for embedded systems, built with Kotlin, JDK 25 LTS and Compose Multiplatform Desktop (Foundation and UI only, without Material or Jewel). Development starts on Linux x86_64, targeting Linux and Windows x86_64 for v0.1.",
+    roadmapLabel: "Milestones of v0.1",
     steps: [
       {
         label: "01 / NOW",
-        title: "Engineering base",
-        text: "CI, quality gates, architecture and requirements come before any feature code.",
+        title: `Desktop workflow (M0–${status.milestone})`,
+        text: "Read-only folder inspection, explicit CMake File API and offline Cargo resolution, UTF-8 piece-table editing, FFM large-artifact viewer, plus Linux CMake builds and clangd checks.",
       },
       {
         label: "02 / NEXT",
-        title: "Core 0.1",
-        text: `The first version of the new core, tagged ${status.coreTag}. It is version 0.1 of Kinein Vectis.`,
+        title: "v0.1 validation (M5)",
+        text: "Native C and C++ acceptance, Windows x86_64 process containment and file-lock checks, long builds, clean hosted CI and packaged AOT images. Rust via Cargo stays conditional.",
       },
       {
-        label: "03 / THEN",
-        title: "Sync with the interface",
-        text: `The interface connects to the new core once levels N0 and N1 are accepted, replacing the Rust prototype (${status.rustFinalTag}).`,
+        label: "03 / AFTER v0.1",
+        title: "Hardware and agents (M3–M4)",
+        text: "Serial/USB monitoring, board/probe selection and flashing, pty4j terminals, local CLI agents over ACP and MCP, Dynamic Island panel and PlatformIO/SDK adapters.",
       },
     ],
-    whyTitle: "Why rewrite",
-    whyIntro:
-      "The review of the Rust prototype found defects that come from its design, not from isolated bugs:",
-    why: [
-      "An untrusted workspace could run its own code through five paths.",
-      "The core's loop blocked, with no deadline or cancellation.",
-      `Opening a ${slowFile}-line file took up to ${status.slowFile.seconds} s.`,
+    nowTitle: `What works today (${status.milestone})`,
+    nowIntro:
+      "Run from source with JDK 25 (preferably JetBrains Runtime 25) and the Gradle wrapper:",
+    now: [
+      "Open folder (Ctrl+O) inspects build markers and CMake presets read-only, without starting tools or writing files.",
+      "Resolve targets runs CMake configure and/or offline Cargo metadata for trusted projects and lets you pick an executable.",
+      `Open file edits UTF-8 sources (Ctrl+Z, Ctrl+Y, Ctrl+S); files over ${status.artifactThresholdMib} MiB and .map/.log/.dump artifacts open in the read-only FFM viewer.`,
+      `On Linux x86_64, Build runs short CMake builds (${status.buildLimitSeconds} s / ${status.buildLimitMib} MiB limit) and Check file runs clangd diagnostics on unsaved C/C++ edits.`,
     ],
-    whyLink: "Lessons from 0.3",
-    decisionsTitle: "What the rewrite decides",
-    decisions: [
+    nowLink: "Technical review",
+    goalsTitle: "Architecture and design goals",
+    goals: [
       [
-        "The core owns the truth.",
-        "The QML interface stays, with no domain logic: it shows what the core asserts and sends your intent.",
+        "Zero-JSON discovery.",
+        "Infer build settings from project files, CMake File API and Cargo metadata, keeping IDE JSON out of the source tree.",
       ],
       [
-        "A proven editor component.",
-        "Qt Quick TextEdit draws each keystroke at once; the core receives it as a versioned change and owns the text.",
-      ],
-      ["C and C++ first.", "Rust and Python come back once the core is solid."],
-      [
-        "Mature IDEs as the reference.",
-        "CLion first, with IntelliJ IDEA, VS Code CMake Tools, Qt Creator, VS Code and Zed.",
+        "Lean JVM runtime.",
+        `Target ${status.memoryTargetMb} resident memory with G1GC, compact object headers, AotPrebuild, FFM and self-contained jlink/jpackage images.`,
       ],
       [
-        "Trust by design.",
-        "Every external process, clangd included, starts through the core's launcher, which decides what an untrusted workspace may run.",
+        "Custom Compose UI.",
+        "Editor-centric layout built with Compose Foundation and UI only, with a modular Dynamic Island planned for controls and agents.",
+      ],
+      [
+        "Developer in control.",
+        "Planned local CLI agent orchestration over ACP and MCP keeps code and hardware decisions with the developer.",
       ],
     ],
-    decisionsLink: "Read ADR-0012",
-    gateTitle: "Engineering before code.",
-    gateText: `Code enters the new core only after the maintainer closes five conditions: reliable gates and tests; a stable engineering standard and architecture; each mistake of 0.3 prevented by a rule; a bounded scope and product vision; and requirements with measured limits and acceptance tests. On ${measured}, all ${status.openConditions} were still open. Quality comes before dates: there is no deadline.`,
-    gatesCaption: `Project gates, measured on ${measured}`,
-    gateHead: ["Gate", "Planted defects rejected", "Correct forms accepted"],
-    of: "of",
-    pending: "Pending decisions",
-    source: `Source: the Kinein Vectis README on GitHub, reviewed on ${reviewed}.`,
+    goalsLink: "Architecture vision",
+    modulesTitle: "Six modules, enforced boundaries.",
+    modulesText: `Gradle enforces strict boundaries across six modules: no UI libraries in any core-* module. On ${reviewed}, the local Linux audit (${status.milestone}) recorded ${tests} passing tests and a packaged AOT startup. Native desktop interaction, Windows process containment and hosted CI runs remain open before v0.1 release.`,
+    modulesCaption: `Repository modules · Gradle ${status.gradleVersion}`,
+    moduleHead: ["Module", "Responsibility", "UI"],
+    yes: "Yes",
+    no: "No",
+    roadmap: "v0.1 scope",
+    delivery: "Engineering plan",
+    source: `Source: KineinVectis on GitHub (${status.revision}), reviewed on ${reviewed}.`,
     readme: "Read the README",
     newTab: "opens in a new tab",
   },
   "pt-BR": {
     kicker: "ONDE O PROJETO ESTÁ",
-    title: `O core está sendo reescrito em ${status.cxx}.`,
+    title: `Protótipo v0.1 em ${status.stackPt}.`,
     intro:
-      "A Kinein Vectis é uma IDE Linux-first para desenvolvimento embarcado, de sistemas e IoT: uma interface em Qt Quick e um processo de core separado, que lê o workspace, executa as ferramentas e mantém o estado. A série 0.3 rodava sobre um core protótipo em Rust. Esse core agora está sendo reconstruído desde a base, com engenharia antes do código, e ainda não tem editor.",
-    roadmapLabel: "Marcos da reescrita",
+      "A Kinein Vectis é uma IDE e ambiente de desenvolvimento agêntico (ADE) open source para sistemas embarcados, construída com Kotlin, JDK 25 LTS e Compose Multiplatform Desktop (apenas Foundation e UI, sem Material ou Jewel). O desenvolvimento começa no Linux x86_64, com Linux e Windows x86_64 como alvos da v0.1.",
+    roadmapLabel: "Marcos da v0.1",
     steps: [
       {
         label: "01 / AGORA",
-        title: "Base de engenharia",
-        text: "CI, gates de qualidade, arquitetura e requisitos vêm antes de qualquer código de funcionalidade.",
+        title: `Fluxo desktop (M0–${status.milestone})`,
+        text: "Inspeção somente leitura de pastas, resolução explícita via CMake File API e Cargo offline, edição UTF-8 por piece table, visualizador FFM de artefatos e builds/clangd no Linux.",
       },
       {
         label: "02 / DEPOIS",
-        title: "Core 0.1",
-        text: `A primeira versão do novo core, com a tag ${status.coreTag}. Ela é a versão 0.1 da Kinein Vectis.`,
+        title: "Validação da v0.1 (M5)",
+        text: "Aceite nativo de C e C++, contenção de processos e travas de arquivo no Windows x86_64, builds longos, CI remoto limpo e imagens AOT. Rust via Cargo segue condicional.",
       },
       {
-        label: "03 / EM SEGUIDA",
-        title: "Sincronia com a interface",
-        text: `A interface se conecta ao novo core quando os níveis N0 e N1 forem aceitos, substituindo o protótipo em Rust (${status.rustFinalTag}).`,
+        label: "03 / APÓS A v0.1",
+        title: "Hardware e agentes (M3–M4)",
+        text: "Monitoramento serial/USB, seleção de placa/sonda e gravação, terminais pty4j, agentes CLI locais via ACP e MCP, Dynamic Island e adaptadores PlatformIO/SDKs.",
       },
     ],
-    whyTitle: "Por que reescrever",
-    whyIntro:
-      "A revisão do protótipo em Rust encontrou defeitos que vêm do desenho, não de bugs isolados:",
-    why: [
-      "Um workspace não confiável podia executar o próprio código por cinco caminhos.",
-      "O loop do core bloqueava, sem prazo nem cancelamento.",
-      `Abrir um arquivo de ${slowFile} linhas levava até ${status.slowFile.seconds} s.`,
+    nowTitle: `O que já funciona hoje (${status.milestone})`,
+    nowIntro:
+      "Executável a partir do código-fonte com JDK 25 (de preferência JetBrains Runtime 25) e o wrapper do Gradle:",
+    now: [
+      "Abrir pasta (Ctrl+O) inspeciona marcadores de build e presets do CMake em modo somente leitura, sem iniciar ferramentas nem gravar arquivos.",
+      "Resolver alvos executa a configuração do CMake e/ou metadados offline do Cargo em projetos confiáveis e permite escolher um executável.",
+      `Abrir arquivo edita fontes UTF-8 (Ctrl+Z, Ctrl+Y, Ctrl+S); arquivos acima de ${status.artifactThresholdMib} MiB e .map/.log/.dump abrem no visualizador FFM somente leitura.`,
+      `No Linux x86_64, Build executa compilações curtas do CMake (limite de ${status.buildLimitSeconds} s / ${status.buildLimitMib} MiB) e Check file roda diagnósticos do clangd em edições não salvas de C/C++.`,
     ],
-    whyLink: "Lições da 0.3 (em inglês)",
-    decisionsTitle: "O que a reescrita decide",
-    decisions: [
+    nowLink: "Revisão técnica (em inglês)",
+    goalsTitle: "Arquitetura e metas do projeto",
+    goals: [
       [
-        "O core é dono da verdade.",
-        "A interface QML continua, sem lógica de domínio: mostra o que o core afirma e envia a sua intenção.",
+        "Descoberta Zero-JSON.",
+        "Infere a configuração de build a partir dos arquivos do projeto, CMake File API e metadados do Cargo, sem criar JSON da IDE na árvore de código.",
       ],
       [
-        "Um editor já consolidado.",
-        "O TextEdit do Qt Quick desenha cada tecla na hora; o core a recebe como uma mudança versionada e é dono do texto.",
+        "Runtime JVM enxuto.",
+        `Meta de ${status.memoryTargetMb} de memória residente com G1GC, compact object headers, AotPrebuild, FFM e imagens autocontidas via jlink e jpackage.`,
       ],
       [
-        "C e C++ primeiro.",
-        "Rust e Python voltam quando o core estiver sólido.",
+        "Interface Compose própria.",
+        "Layout centrado no editor usando apenas Compose Foundation e UI, com uma Dynamic Island modular planejada para controles e agentes.",
       ],
       [
-        "IDEs maduras como referência.",
-        "CLion em primeiro lugar, com IntelliJ IDEA, VS Code CMake Tools, Qt Creator, VS Code e Zed.",
-      ],
-      [
-        "Confiança desde o desenho.",
-        "Todo processo externo, clangd incluído, começa pelo launcher do core, que decide o que um workspace não confiável pode executar.",
+        "Controle com quem desenvolve.",
+        "A orquestração planejada de agentes CLI locais via ACP e MCP mantém as decisões de código e hardware sob controle humano.",
       ],
     ],
-    decisionsLink: "Ler a ADR-0012 (em inglês)",
-    gateTitle: "Engenharia antes do código.",
-    gateText: `O código só entra no novo core depois que o mantenedor fechar cinco condições: gates e testes confiáveis; padrão de engenharia e arquitetura estáveis; cada erro da 0.3 evitado por uma regra; escopo delimitado e visão de produto; e requisitos com limites medidos e testes de aceitação. Em ${measured}, as ${status.openConditions} ainda estavam abertas. A qualidade vem antes das datas: não há prazo.`,
-    gatesCaption: `Gates do projeto, medidos em ${measured}`,
-    gateHead: [
-      "Gate",
-      "Defeitos plantados recusados",
-      "Formas corretas aceitas",
-    ],
-    of: "de",
-    pending: "Decisões pendentes (em inglês)",
-    source: `Fonte: o README da Kinein Vectis no GitHub, conferido em ${reviewed}.`,
+    goalsLink: "Visão de arquitetura (em inglês)",
+    modulesTitle: "Seis módulos, fronteiras verificadas.",
+    modulesText: `O Gradle impõe fronteiras estritas entre seis módulos: nenhuma biblioteca de interface entra nos módulos core-*. Em ${reviewed}, a auditoria local no Linux (${status.milestone}) registrou ${tests} testes aprovados e inicialização empacotada com AOT. Interação nativa, contenção de processos no Windows e CI remoto seguem abertos antes da v0.1.`,
+    modulesCaption: `Módulos do repositório · Gradle ${status.gradleVersion}`,
+    moduleHead: ["Módulo", "Responsabilidade", "UI"],
+    yes: "Sim",
+    no: "Não",
+    roadmap: "Escopo da v0.1 (em inglês)",
+    delivery: "Plano de engenharia (em inglês)",
+    source: `Fonte: KineinVectis no GitHub (${status.revision}), conferido em ${reviewed}.`,
     readme: "Ler o README (em inglês)",
     newTab: "abre em nova aba",
   },
@@ -179,29 +176,29 @@ const external = { target: "_blank", rel: "noopener noreferrer" } as const;
 
   <div class="status-columns reveal-children">
     <div class="card status-detail">
-      <h3>{t.whyTitle}</h3>
-      <p>{t.whyIntro}</p>
+      <h3>{t.nowTitle}</h3>
+      <p>{t.nowIntro}</p>
       <ul>
-        {t.why.map((item) => (
+        {t.now.map((item) => (
           <li>{item}</li>
         ))}
       </ul>
-      <a class="inline-link" href={status.lessonsUrl} {...external}>
-        {t.whyLink} <span aria-hidden="true">↗</span>
+      <a class="inline-link" href={status.diagnosisUrl} {...external}>
+        {t.nowLink} <span aria-hidden="true">↗</span>
         <span class="visually-hidden"> — {t.newTab}</span>
       </a>
     </div>
     <div class="card status-detail">
-      <h3>{t.decisionsTitle}</h3>
+      <h3>{t.goalsTitle}</h3>
       <ul>
-        {t.decisions.map(([title, text]) => (
+        {t.goals.map(([title, text]) => (
           <li>
             <strong>{title}</strong> {text}
           </li>
         ))}
       </ul>
-      <a class="inline-link" href={status.adrUrl} {...external}>
-        {t.decisionsLink} <span aria-hidden="true">↗</span>
+      <a class="inline-link" href={status.visionUrl} {...external}>
+        {t.goalsLink} <span aria-hidden="true">↗</span>
         <span class="visually-hidden"> — {t.newTab}</span>
       </a>
     </div>
@@ -209,31 +206,27 @@ const external = { target: "_blank", rel: "noopener noreferrer" } as const;
 
   <div class="status-engineering card reveal">
     <div>
-      <h3>{t.gateTitle}</h3>
-      <p>{t.gateText}</p>
+      <h3>{t.modulesTitle}</h3>
+      <p>{t.modulesText}</p>
     </div>
     <div class="status-gates-frame">
       <table class="status-gates">
-        <caption>{t.gatesCaption}</caption>
+        <caption>{t.modulesCaption}</caption>
         <thead>
           <tr>
-            {t.gateHead.map((head) => (
+            {t.moduleHead.map((head) => (
               <th scope="col">{head}</th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {status.gates.map((gate) => (
+          {status.modules.map((mod) => (
             <tr>
               <th scope="row">
-                <code>{gate.id}</code>
+                <code>{mod.name}</code>
               </th>
-              <td>
-                {gate.defects} {t.of} {gate.defects}
-              </td>
-              <td>
-                {gate.correct} {t.of} {gate.correct}
-              </td>
+              <td>{english ? mod.en : mod.pt}</td>
+              <td>{mod.ui ? t.yes : t.no}</td>
             </tr>
           ))}
         </tbody>
@@ -248,8 +241,13 @@ const external = { target: "_blank", rel: "noopener noreferrer" } as const;
       <span class="visually-hidden"> — {t.newTab}</span>
     </a>
     {" · "}
-    <a class="inline-link" href={status.pendingUrl} {...external}>
-      {t.pending} <span aria-hidden="true">↗</span>
+    <a class="inline-link" href={status.roadmapUrl} {...external}>
+      {t.roadmap} <span aria-hidden="true">↗</span>
+      <span class="visually-hidden"> — {t.newTab}</span>
+    </a>
+    {" · "}
+    <a class="inline-link" href={status.deliveryUrl} {...external}>
+      {t.delivery} <span aria-hidden="true">↗</span>
       <span class="visually-hidden"> — {t.newTab}</span>
     </a>
   </p>

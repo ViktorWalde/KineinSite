@@ -12,8 +12,9 @@ export const repositoryUrl = "https://github.com/ViktorWalde/KineinVectis";
 
 export type SiteSection = "home" | "guide" | "docs" | "updates" | "collaborate";
 
-// O site oferece só o protótipo 0.4 (src/data/prototype.ts); o core está
-// sendo reescrito em C++23 e ainda não há versão pública nova.
+// O site oferece o protótipo 0.4 legado (src/data/prototype.ts) como AppImage
+// pronto; a linha atual da IDE está em desenvolvimento em Kotlin, JDK 25 e
+// Compose Desktop (protótipo v0.1, executável a partir do código-fonte).
 export const downloadAnchor = "download";
 
 export function releaseUrlFor(tag: string): string {
@@ -24,7 +25,7 @@ export const siteRepositoryUrl = "https://github.com/ViktorWalde/KineinSite";
 export const discordUrl = "https://discord.gg/cWRkUGUmQU";
 export const ideContributionUrl = `${repositoryUrl}/blob/main/CONTRIBUTING.md`;
 export const ideReadmeUrl = `${repositoryUrl}#readme`;
-export const ideRoadmapUrl = `${repositoryUrl}#the-rewrite`;
+export const ideRoadmapUrl = `${repositoryUrl}/blob/main/docs/roadmap/v0.1-scope.md`;
 
 export function sitePath(path: `/${string}`): string {
   return pathWithBase(path, import.meta.env.BASE_URL);

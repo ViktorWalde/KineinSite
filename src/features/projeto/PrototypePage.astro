@@ -27,8 +27,8 @@ const t = english
       h1: "The 0.4 prototype, inside.",
       intro:
         "The 0.4 prototype brings together the new interface, inspired by the JetBrains IDEs, and the Rust prototype core. Here you can follow a C++ project in that interface, and download the build to try it yourself.",
-      changed: `The 0.4 release planned for this interface was set aside. The review of the Rust core led to rewriting it in ${projectStatus.cxx}, as recorded in ADR-0012. The QML interface stays and will connect to the new core once levels N0 and N1 are accepted; until then, this prototype is the way to see it working.`,
-      adr: "Read ADR-0012",
+      changed: `The 0.4 Qt/Rust line was set aside. Kinein Vectis is now built with ${projectStatus.stack} as a v0.1 prototype targeting Linux and Windows x86_64. Until a packaged v0.1 release is ready, this legacy 0.4 AppImage remains available to explore the earlier interface.`,
+      vision: "Read the architecture vision",
       videoTitle: "What happens in the video",
       videoIntro:
         "A small program computes the average of 21 and 23 °C. The project uses CMake and a local Git repository. The sequence goes from the code to the result, passing through the detected tools and the project history.",
@@ -52,9 +52,9 @@ const t = english
       testText:
         "The basic loop — open, read the code, build, run and check the output — works in the prototype. The installation and first-project guides were reproduced on this build and show its screens and limits.",
       guides: "Getting started guides",
-      nextTitle: "Where the interface goes next",
+      nextTitle: "Where the project goes next",
       nextText:
-        "The rewrite starts with C and C++; Rust and Python come back once the new core is solid. Devices, SDKs, flashing and debugging flows will be announced after they are implemented and tested. The video follows C++ on the computer.",
+        "The v0.1 roadmap requires C and C++ through CMake on Linux and Windows x86_64, with Rust via Cargo conditional on the same acceptance checks. Hardware and debugging (DAP) flows, local CLI agents over ACP/MCP and PlatformIO are deferred until after v0.1. The video below shows the legacy 0.4 build running C++ on Linux.",
       originTitle: "About this recording",
       origin:
         "A 0.4 development build, recorded on Linux x86_64 on October 8, 2026. The video is 42 seconds long and shows the application running.",
@@ -75,8 +75,8 @@ const t = english
       h1: "O protótipo 0.4, por dentro.",
       intro:
         "O protótipo 0.4 reúne a nova interface, inspirada nas IDEs JetBrains, e o core protótipo em Rust. Aqui você pode acompanhar um projeto C++ nessa interface e baixar o build para experimentar.",
-      changed: `O lançamento 0.4 planejado para esta interface foi deixado de lado. A revisão do core em Rust levou a reescrevê-lo em ${projectStatus.cxx}, como registra a ADR-0012. A interface QML continua e vai se conectar ao novo core quando os níveis N0 e N1 forem aceitos; até lá, este protótipo é o jeito de vê-la funcionando.`,
-      adr: "Ler a ADR-0012 (em inglês)",
+      changed: `A linha 0.4 em Qt/Rust foi deixada de lado. A Kinein Vectis agora é construída com ${projectStatus.stackPt} como protótipo v0.1 para Linux e Windows x86_64. Até sair um lançamento empacotado da v0.1, este AppImage legado 0.4 continua disponível para conhecer a interface anterior.`,
+      vision: "Ler a visão de arquitetura (em inglês)",
       videoTitle: "O que acontece no vídeo",
       videoIntro:
         "Um programa pequeno calcula a média de 21 e 23 °C. O projeto tem CMake e um repositório Git local. A sequência vai do código ao resultado, com uma passagem pelas ferramentas detectadas e pelo histórico do projeto.",
@@ -100,9 +100,9 @@ const t = english
       testText:
         "O ciclo básico — abrir, ler o código, compilar, executar e conferir a saída — funciona no protótipo. Os guias de instalação e dos primeiros projetos foram reproduzidos neste build e mostram as telas e os limites dele.",
       guides: "Tutoriais de início",
-      nextTitle: "Para onde a interface vai",
+      nextTitle: "Para onde o projeto vai",
       nextText:
-        "A reescrita começa por C e C++; Rust e Python voltam quando o novo core estiver sólido. Dispositivos, SDKs e fluxos de gravação e depuração serão anunciados depois de implementados e testados. O vídeo acompanha C++ no computador.",
+        "O roadmap da v0.1 exige C e C++ via CMake em Linux e Windows x86_64, com Rust via Cargo condicional aos mesmos critérios de aceite. Fluxos de hardware e depuração (DAP), agentes CLI locais via ACP/MCP e PlatformIO ficam para depois da v0.1. O vídeo abaixo mostra o build legado 0.4 rodando C++ no Linux.",
       originTitle: "Sobre esta gravação",
       origin:
         "Executável de desenvolvimento da 0.4, capturado no Linux x86_64 em 8 de outubro de 2026. O vídeo tem 42 segundos e mostra a aplicação em execução.",
@@ -135,8 +135,8 @@ const external = { target: "_blank", rel: "noopener noreferrer" } as const;
       <p class="docs-intro-copy">{t.intro}</p>
       <p>
         {t.changed}{" "}
-        <a class="inline-link" href={projectStatus.adrUrl} {...external}>
-          {t.adr} <span aria-hidden="true">↗</span>
+        <a class="inline-link" href={projectStatus.visionUrl} {...external}>
+          {t.vision} <span aria-hidden="true">↗</span>
         </a>
       </p>
     </header>

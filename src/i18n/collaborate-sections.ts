@@ -19,7 +19,7 @@ const pt = {
         title: "Testes em outros ambientes",
         detail:
           "Teste o protótipo no seu ambiente ou um fluxo combinado. Registre sistema, ferramentas, passos e comportamento observado.",
-        tags: "Linux · Relatos · Compatibilidade",
+        tags: "Linux e Windows · Relatos · Compatibilidade",
         action: "Posso testar no meu ambiente",
       },
       {
@@ -108,7 +108,7 @@ const en: typeof pt = {
         title: "Tests in other environments",
         detail:
           "Test the prototype in your environment or an agreed workflow. Record the system, tools, steps and observed behavior.",
-        tags: "Linux · Reports · Compatibility",
+        tags: "Linux & Windows · Reports · Compatibility",
         action: "I can test in my environment",
       },
       {

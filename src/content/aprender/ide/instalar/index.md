@@ -20,7 +20,7 @@ references:
 >
 > **Pense antes de seguir:** Qual é a diferença entre baixar um AppImage e torná-lo executável?
 
-Este guia instala o **protótipo 0.4**: um build de desenvolvimento da nova interface sobre o antigo core em Rust. Ele não é o estado atual da IDE, que está tendo o core reescrito em C++23, e não receberá correções.
+Este guia instala o **protótipo legado 0.4**: um build de desenvolvimento da antiga interface Qt sobre o antigo core em Rust. Ele não é o estado atual da IDE — que agora avança no protótipo v0.1 em Kotlin, JDK 25 e Compose Desktop — e não receberá correções.
 
 O protótipo é distribuído como um **AppImage**: um único arquivo executável que já traz a interface, o core e o Qt. Não há instalação de pacote nem `sudo`. Compiladores e ferramentas dos seus projetos continuam vindo do sistema.
 
